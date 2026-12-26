@@ -1,0 +1,6 @@
+data/private/
+data/public/**/*.zip
+data/public/*.zip
+authoring/
+solution/
+**/__pycache__/

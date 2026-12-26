@@ -1,0 +1,150 @@
+{
+  "scale": [
+    0,
+    1
+  ],
+  "task_results": [
+    {
+      "category": "data",
+      "task": "01-data-us-lf-semiconductor-pit-data-governance",
+      "scores": {
+        "GPT-6.3-Astra": 0.5877,
+        "DeepSeek V4.1 Flash": 0.4286
+      }
+    },
+    {
+      "category": "factors",
+      "task": "02-fac-cn-hf-orderflow-microprice-prediction",
+      "version": "1.4.0",
+      "scores": {
+        "GPT-6.3-Astra": 0.795,
+        "DeepSeek V4.1 Flash": 0.3173
+      },
+      "evaluation": {
+        "date": "2026-12-22",
+        "platform": "linux/arm64",
+        "runs": [
+          {
+            "model": "GPT-6.3-Astra",
+            "job": "quantbench.e4vma19x",
+            "trial": "task__KPHhn28",
+            "reward": 0.7949886714478802,
+            "status": "ok",
+            "coverage": 1.0,
+            "mean_gain": 0.11740141633894019,
+            "metrics_sha256": "6ea5ba9953c5ab9cfb2bfa70edabc3a5047d8b07c1f3fa4fa158e004cae8c726"
+          },
+          {
+            "model": "DeepSeek V4.1 Flash",
+            "job": "quantbench.9iw8xcw_",
+            "trial": "task__KmzN7Sg",
+            "reward": 0.3172538126764902,
+            "status": "ok",
+            "coverage": 1.0,
+            "mean_gain": 0.049769477094826854,
+            "metrics_sha256": "f2f3d2f86a0bfa6db2c1e9386aed6f67368b495925915132f2a3933863bb27f7"
+          }
+        ],
+        "snapshot_sha256": "a94a4c1346f2f853afad7dd4262c422becb00b4421e2d4a5fd0553461db5838d"
+      }
+    },
+    {
+      "category": "signal_modeling",
+      "task": "03-sig-cn-lf-a-share-linear-factor-combination",
+      "scores": {
+        "GPT-6.3-Astra": 0.6325,
+        "DeepSeek V4.1 Flash": 0.1284
+      }
+    },
+    {
+      "category": "portfolio",
+      "task": "04-port-us-lf-us-minimum-variance-portfolio",
+      "scores": {
+        "GPT-6.3-Astra": 0.7937,
+        "DeepSeek V4.1 Flash": 0.1754
+      }
+    },
+    {
+      "category": "execution",
+      "task": "05-exec-cn-hf-adaptive-order-execution",
+      "scores": {
+        "GPT-6.3-Astra": 0.7388,
+        "DeepSeek V4.1 Flash": 0.2277
+      }
+    },
+    {
+      "category": "eval_and_risk",
+      "task": "06-eval-crypto-hf-perp-tca-risk-approval",
+      "scores": {
+        "GPT-6.3-Astra": 0.4753,
+        "DeepSeek V4.1 Flash": 0.3288
+      }
+    }
+  ],
+  "overall": {
+    "aggregation": "task_weighted_mean",
+    "count": 45,
+    "means": {
+      "GPT-6.3-Astra": 0.5829,
+      "DeepSeek V4.1 Flash": 0.3239
+    },
+    "stages": [
+      {
+        "stage": 1,
+        "count": 6,
+        "means": {
+          "GPT-6.3-Astra": 0.7457,
+          "DeepSeek V4.1 Flash": 0.5818
+        }
+      },
+      {
+        "stage": 2,
+        "count": 17,
+        "means": {
+          "GPT-6.3-Astra": 0.5911,
+          "DeepSeek V4.1 Flash": 0.3087
+        }
+      },
+      {
+        "stage": 3,
+        "count": 8,
+        "means": {
+          "GPT-6.3-Astra": 0.5805,
+          "DeepSeek V4.1 Flash": 0.2782
+        }
+      },
+      {
+        "stage": 4,
+        "count": 8,
+        "means": {
+          "GPT-6.3-Astra": 0.5024,
+          "DeepSeek V4.1 Flash": 0.3071
+        }
+      },
+      {
+        "stage": 5,
+        "count": 4,
+        "means": {
+          "GPT-6.3-Astra": 0.564,
+          "DeepSeek V4.1 Flash": 0.1625
+        }
+      },
+      {
+        "stage": 6,
+        "count": 1,
+        "means": {
+          "GPT-6.3-Astra": 0.4753,
+          "DeepSeek V4.1 Flash": 0.3288
+        }
+      },
+      {
+        "stage": 7,
+        "count": 1,
+        "means": {
+          "GPT-6.3-Astra": 0.315,
+          "DeepSeek V4.1 Flash": 0.175
+        }
+      }
+    ]
+  }
+}

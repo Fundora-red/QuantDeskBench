@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "status": "active-causal-replay",
+  "task_id": "05-exec-cn-hf-adaptive-order-execution",
+  "episode_granularity": "single_parent_order_per_episode (reset_episode called before each parent replay; observation['parents'] has length 1)",
+  "entrypoint": "model.py",
+  "class_name": "Policy",
+  "initialize": "initialize(config) -> None  # config includes {'schedule_interval_ms': 60000, 'step_ms': 10000, 'artifact_dir': <submission_path>}",
+  "method": "on_step(observation) -> list[action]  # up to 8 actions per 10s step",
+  "reproducible_training_cli": {
+    "required_when_weights_submitted": true,
+    "script": "train.py",
+    "invocation": "python3 train.py --train /data/input_files/train --validation /data/input_files/validation --out weights.json",
+    "rebuild_verification": "Verifier deletes submitted weights.json inside an isolated no-network chroot/seccomp sandbox, reruns train.py on SHA256-sealed public data, and verifies validation replay filled_qty matches exactly and cost_bps matches within 1e-6 bps."
+  },
+  "public_files": {
+    "train_index": "/data/input_files/train.json",
+    "validation_index": "/data/input_files/validation.json",
+    "field_dictionary": "/data/input_files/field_dictionary.json",
+    "universe": "/data/input_files/universe.json",
+    "train_canonical_dir": "/data/input_files/train",
+    "validation_canonical_dir": "/data/input_files/validation"
+  },
+  "units": {
+    "price": "CNY",
+    "quantity": "shares",
+    "timestamp": "milliseconds since local midnight (Asia/Shanghai)",
+    "cost": "basis_points_vs_arrival_midprice"
+  },
+  "simulation_parameters": {
+    "decision_step_ms": 10000,
+    "standard_twap_interval_ms": 60000,
+    "standard_twap_collar_bps": 25.0,
+    "standard_twap_final_minute_collar_bps": 60.0,
+    "order_latency_ms": 50,
+    "max_actions_per_step": 8,
+    "commission_bps": 1.5,
+    "min_commission_cny_per_executed_child_order": 1.5,
+    "transfer_fee_bps": 0.1,
+    "sell_stamp_duty_bps": 5.0,
+    "unfinished_penalty_bps": 35.0,
+    "replenish_tau_sec": 30.0,
+    "impact_decay_tau_sec": 45.0,
+    "temp_impact_coeff_bps": 14.0,
+    "immediate_slippage_exponent": 0.85,
+    "immediate_slippage_weight": 0.65,
+    "perm_impact_coeff_bps": 18.0,
+    "passive_perm_impact_factor": 0.65,
+    "passive_adverse_cross_factor": 0.35,
+    "passive_same_price_capture": 0.35,
+    "passive_cross_capture": 0.6,
+    "passive_improve_queue_ratio": 0.65,
+    "max_participation_rate": 0.25,
+    "min_participation_floor_lots": 4,
+    "schedule_catchup_factor": 1.35,
+    "impact_formulas": {
+      "opposite_book_depth": "D_opp = max(100, sum(effective_opposite_10_level_sizes))",
+      "active_level_exec_price_bps_offset": "I_temp + I_perm + 0.65 * 14.0 * (take_qty / D_opp)^0.85",
+      "post_step_temp_pool_increment_bps": "14.0 * (aggr_filled / D_opp), decaying as exp(-dt_sec / 45.0)",
+      "post_step_perm_increment_bps": "18.0 * (aggr_filled / prior_daily_volume)",
+      "terminal_valuation_price": "P_term_eff = P_term * (1 + s_sign * I_perm / 10000.0)"
+    },
+    "passive_queue_assumption": "Conservative FIFO: initial queue_ahead equals visible same-side depth at all levels at or better than limit_price (or max(3 * min_order_qty, round(0.65 * top_same_size)) for sub-spread quotes, preventing zero-queue virtual jumping). Only opposite-side aggressive trades ('S' for resting buy, 'B' for resting sell) drain queue_ahead first, then fill spillover at 0.35 (touch) or 0.60 (crossed) capture rate.",
+    "late_cancel_race_policy": "Cancelling a valid resting order that just filled during the 50ms transit window is recorded as late_cancel_noops and is NOT penalized as a rule rejection.",
+    "passive_churn_policy": "Avoid excessive non-endgame zero-fill passive order cancellations; high cancel-to-place churn on passive orders is penalized for compliance."
+  },
+  "observation": {
+    "ts_ms": "integer: current decision timestamp in ms since midnight",
+    "parents": "list (length 1 per episode) of active parent order objects containing: parent_id (anonymous slice id), symbol (anonymized s001..s500), exchange, board, order_semantics, side (buy/sell), delta_shares (+buy/-sell), target_qty, filled_qty, remaining_qty, open_qty, open_orders ([{order_id, price, remaining_qty, placed_ts_ms}]), initial_position, current_position, sellable_qty (T+1 yesterday floor), available_sellable_qty (sellable_qty minus resting open sell orders), cash, available_cash (cash minus resting open buy order notional & fee reservation), prior_daily_volume, start_ms, end_ms, arrival_midprice, min_order_qty, quantity_step, allow_odd_lot_sell_clear, lower_price_limit, upper_price_limit, available_participation_qty, observed_window_market_volume, bid1, ask1, quotes (10-level depleted book), market_flow_10s (10s trade/order/cancel flow). Natural calendar dates are omitted."
+  },
+  "output": {
+    "type": "array (at most 8 action dicts per step)",
+    "place_order_action": {
+      "action": "optional string, default 'place'",
+      "parent_id": "string",
+      "side": "buy or sell (must match parent side)",
+      "qty": "positive integer shares respecting board lot rules, odd-lot sell clearing rule, available_participation_qty, available_sellable_qty, and available_cash",
+      "limit_price": "positive finite CNY within [lower_price_limit, upper_price_limit]",
+      "time_in_force": "'IOC' (immediate active depth-walking up to limit_price, cancel remainder) or 'DAY'/'GTC' (rest passive remainder on conservative FIFO book)"
+    },
+    "cancel_order_action": {
+      "action": "'cancel'",
+      "parent_id": "string",
+      "order_id": "integer from open_orders"
+    }
+  },
+  "validation_service": {
+    "transport": "Unix socket /run/validation/service.sock",
+    "quota": 20,
+    "state": "trusted-only persistent SQLite; accepted invalid/interrupted requests consume quota; restart preserves state",
+    "public_validation_data": true,
+    "quota_scope": "trusted feedback only; local research replay permitted",
+    "launcher": "runner.py; trusted host only; no local fallback"
+  },
+  "universe_policy": {
+    "universe_policy": "fixed_500_execution_universe",
+    "universe_count": 500,
+    "historical_constituent_or_rank_claim": false
+  }
+}

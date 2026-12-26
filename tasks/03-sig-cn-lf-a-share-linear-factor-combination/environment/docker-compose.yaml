@@ -1,0 +1,16 @@
+services:
+  main:
+    network_mode: none
+    volumes:
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/agent"
+        target: /data/agent
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/dev-market"
+        target: /data/dev-market
+        read_only: true
+        bind:
+          create_host_path: false

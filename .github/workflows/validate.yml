@@ -1,0 +1,21 @@
+name: Static release checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -B verify.py
+      - run: find tasks -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - run: python -B tasks/02-fac-cn-hf-orderflow-microprice-prediction/authoring/test_engineering.py
+      - run: python -B -m unittest discover -s tasks/02-fac-cn-hf-orderflow-microprice-prediction/authoring/common_l2_sdk -p 'test_*.py'
+      - run: python -B -m unittest tasks/03-*/tests/test_annualization.py
+      - run: python -B -m unittest discover -s tasks/05-*/tests -p 'test_validation_service.py'
+      - run: python -B -m unittest tasks/06-*/tests/test_approval.py
+      - run: python -m pip install 'harbor==0.25.0'
+      - run: harbor lint tasks/*-*/

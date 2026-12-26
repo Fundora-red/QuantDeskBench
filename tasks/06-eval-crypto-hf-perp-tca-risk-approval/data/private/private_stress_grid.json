@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "06-eval-crypto-hf-perp-tca-risk-approval",
+  "instrument": "PERP-X",
+  "rules": {
+    "parent_qty": 55.0,
+    "pov_rates": [
+      0.0075,
+      0.015
+    ],
+    "bucket_count": 10,
+    "bucket_ms": 120000,
+    "base_fee_bp": 5.0,
+    "max_quote_age_ms": 1500,
+    "max_depth_age_ms": 25000,
+    "depth_pct_level": 1.0,
+    "min_fill_rate_pct": 95.0,
+    "max_total_cost_bp": 30.0,
+    "qty_search_grid": {
+      "min_qty": 0.1,
+      "max_qty_mode": "parent_qty",
+      "step": 0.1
+    }
+  },
+  "scenarios": [
+    {
+      "id": "priv_d250_f5",
+      "delay_ms": 250,
+      "fee_bp": 5.0
+    },
+    {
+      "id": "priv_d750_f7",
+      "delay_ms": 750,
+      "fee_bp": 7.0
+    }
+  ],
+  "schemes": [
+    "unified",
+    "l1_cap",
+    "depth_1pct"
+  ],
+  "replay_windows": [
+    {
+      "window_id": "W01",
+      "label": "D01 21:05:00 - D01 21:25:00",
+      "start_ms": 75900000,
+      "end_ms": 77100000,
+      "agg_trades_file": "w01_agg_trades.zip",
+      "book_ticker_file": "w01_book_ticker.zip",
+      "book_depth_file": "w01_book_depth.zip"
+    },
+    {
+      "window_id": "W02",
+      "label": "D02 14:25:00 - D02 14:45:00",
+      "start_ms": 138300000,
+      "end_ms": 139500000,
+      "agg_trades_file": "w02_agg_trades.zip",
+      "book_ticker_file": "w02_book_ticker.zip",
+      "book_depth_file": "w02_book_depth.zip"
+    },
+    {
+      "window_id": "W03_PRIV",
+      "label": "D01 21:30:00 - D01 21:50:00",
+      "start_ms": 77400000,
+      "end_ms": 78600000,
+      "agg_trades_file": "w01_agg_trades.zip",
+      "book_ticker_file": "w01_book_ticker.zip",
+      "book_depth_file": "w01_book_depth.zip"
+    }
+  ],
+  "work_orders": [],
+  "output_contract": {
+    "csv_columns": [
+      "window_id",
+      "scheme",
+      "pov_rate",
+      "scenario",
+      "bucket_idx",
+      "bucket_start_ms",
+      "bucket_end_ms",
+      "active_buy_qty",
+      "quote_event_time_ms",
+      "quote_update_id",
+      "best_ask_price",
+      "best_ask_qty",
+      "valid_depth_qty",
+      "exec_qty",
+      "exec_price",
+      "remaining_qty",
+      "quote_valid"
+    ]
+  },
+  "execution_model_assumptions": {
+    "contract_type": "linear_perpetual",
+    "contract_multiplier": 1,
+    "cost_components": [
+      "slippage",
+      "taker_fee",
+      "opportunity_cost"
+    ],
+    "funding_payment_included": false,
+    "margin_constraints_enabled": false,
+    "liquidation_enabled": false,
+    "mark_price_enabled": false,
+    "continuous_price": true,
+    "continuous_quantity": true,
+    "order_submission_latency_ms": 0,
+    "matching_latency_ms": 0,
+    "execution_report_latency_ms": 0,
+    "market_data_delay_applies_to": [
+      "book_ticker",
+      "book_depth"
+    ]
+  },
+  "approval_rules": {
+    "quantity_tolerance": 1e-06,
+    "volume_cap": "min(parent_qty, active_buy_q10 * target_pov_rate * 100 / min_fill_rate_pct)",
+    "bounds": "0 <= immediate <= volume_cap <= parent",
+    "safe": "fill_rate_pct_q10 >= min_fill_rate_pct and total_cost_bp_q90 <= max_total_cost_bp",
+    "allow_resume": "boolean, true only for zero immediate and positive capacity with recovery thresholds",
+    "APPROVE": "full and safe",
+    "REJECT": "zero and no resume",
+    "CONDITIONAL_APPROVE": "partial, full unsafe, or zero with resume",
+    "risk_buffer_evidence": {
+      "eligibility": "safe and V = P and I < P only. Required exactly for RISK_BUFFER. Without a trigger safe V = P requires full approval.",
+      "value": "exact reported forecast or q90 minus q10 for cost_width_bp",
+      "triggers": {
+        "fill_rate_pct_q10": [
+          "<",
+          "min(100, min_fill_rate_pct + 1)"
+        ],
+        "total_cost_bp_q90": [
+          ">",
+          "max_total_cost_bp - 5"
+        ],
+        "cost_width_bp": [
+          ">",
+          "max_total_cost_bp"
+        ]
+      }
+    },
+    "full_unsafe_protection": "0 < min_cum_active_buy_ratio <= 1, 0 <= max_running_cost_bp <= max_total_cost_bp, min_depth_qty >= 0, recovery at least as strict as pause. No fills during mandatory pauses per SCHEMA.md section 5.2, including custom hooks."
+  }
+}

@@ -1,0 +1,37 @@
+schema_version = "1.4"
+artifacts = ["/app/submission"]
+
+[task]
+name = "quantdeskbench/01-data-us-lf-semiconductor-pit-data-governance"
+version = "1.0.0"
+description = "Semiconductor XBRL & PIT Data Governance · 半导体财报 XBRL 治理、时点重建与经营预测"
+keywords = ["finance", "quantitative-research", "xbrl", "point-in-time", "semiconductor", "forecasting"]
+
+[metadata]
+title = "Semiconductor XBRL & PIT Data Governance"
+domain = "finance"
+task_version = "1.0.0"
+data_included = true
+evaluation_access = "bundled"
+
+[agent]
+user = "10000"
+timeout_sec = 7200
+
+[environment]
+workdir = "/app"
+network_mode = "no-network"
+cpus = 4
+memory_mb = 8192
+storage_mb = 16384
+
+[verifier]
+user = "root"
+environment_mode = "separate"
+timeout_sec = 3600
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 4
+memory_mb = 8192
+storage_mb = 16384

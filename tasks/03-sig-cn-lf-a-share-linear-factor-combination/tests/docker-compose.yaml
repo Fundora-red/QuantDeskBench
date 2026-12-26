@@ -1,0 +1,25 @@
+services:
+  main:
+    network_mode: none
+    build:
+      context: ..
+      dockerfile: tests/Dockerfile
+    volumes:
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/agent"
+        target: /data/agent
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/private/hidden"
+        target: /grader/task/hidden
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/private/market"
+        target: /grader/task/market
+        read_only: true
+        bind:
+          create_host_path: false

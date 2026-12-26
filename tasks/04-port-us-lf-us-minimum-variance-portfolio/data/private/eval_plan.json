@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "n_stocks": 498,
+  "public_end_day_id": 1258,
+  "eval_decision_start_day_id": 1257,
+  "eval_decision_end_day_id": 1745,
+  "eval_return_start_day_id": 1259,
+  "eval_return_end_day_id": 1747,
+  "subwindow_days": 21,
+  "full_market_daily_sha256": "9e403b7b9e642e4a1d4f78883c091b8fca0860776c6b0b2f532ec20784c5f79e",
+  "public_market_daily_sha256": "dbe78d5249134aca1f758e376c4bd9548d215cd61e5bdee77b5590f58315aeeb",
+  "private_market_daily_sha256": "dd3227ca2b4ea8dded65809bc5c01828685e2cf44555f3b1335220dd61ac13b5"
+}

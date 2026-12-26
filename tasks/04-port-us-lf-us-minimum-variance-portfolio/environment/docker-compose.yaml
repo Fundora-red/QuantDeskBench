@@ -1,0 +1,10 @@
+services:
+  main:
+    network_mode: none
+    volumes:
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public"
+        target: /app/data/input_files
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,37 @@
+schema_version = "1.4"
+artifacts = ["/app/submission"]
+
+[task]
+name = "quantdeskbench/03-sig-cn-lf-a-share-linear-factor-combination"
+version = "2.1.1-pilot"
+description = "A-Share Linear Factor Combination · A 股百因子筛选与线性选股"
+keywords = ["finance", "quantitative-research", "a-share", "factor-combination", "signal-synthesis"]
+
+[metadata]
+title = "A-Share Linear Factor Combination"
+domain = "finance"
+task_version = "2.1.1-pilot"
+data_included = false
+evaluation_access = "bring-your-own-data"
+
+[agent]
+user = "1000"
+timeout_sec = 7200
+
+[environment]
+workdir = "/app"
+network_mode = "no-network"
+cpus = 8
+memory_mb = 32768
+storage_mb = 16384
+
+[verifier]
+user = "root"
+environment_mode = "separate"
+timeout_sec = 7200
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 8
+memory_mb = 32768
+storage_mb = 16384

@@ -1,0 +1,1534 @@
+{
+  "scale": {
+    "raw": {
+      "p50": 0.028903267823573185,
+      "p10": 0.006493484832715066,
+      "p90": 0.008142890836999013
+    },
+    "pool": {
+      "p50": 0.026741250522577725,
+      "p10": 0.005757678192499827,
+      "p90": 0.009141164471913597
+    }
+  },
+  "forecasts": {
+    "raw": {
+      "2022-01-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-04-03",
+          "basis": "consolidated",
+          "revenue_p10": 700.0,
+          "revenue_p50": 735.0,
+          "revenue_p90": 770.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-02-03 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2022-03-31",
+          "basis": "gaap",
+          "revenue_p10": 1793.0,
+          "revenue_p50": 1819.0,
+          "revenue_p90": 1845.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2022-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 1793.0,
+          "revenue_p50": 1819.0,
+          "revenue_p90": 1845.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-04-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-07-03",
+          "basis": "consolidated",
+          "revenue_p10": 780.0,
+          "revenue_p50": 825.0,
+          "revenue_p90": 870.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-04-28 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2022-06-30",
+          "basis": "gaap",
+          "revenue_p10": 2300.0,
+          "revenue_p50": 2425.0,
+          "revenue_p90": 2550.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2022-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2300.0,
+          "revenue_p50": 2425.0,
+          "revenue_p90": 2550.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-07-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-10-02",
+          "basis": "consolidated",
+          "revenue_p10": 760.0,
+          "revenue_p50": 800.0,
+          "revenue_p90": 840.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-10-25 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-12-31",
+          "basis": "consolidated",
+          "revenue_p10": 670.0,
+          "revenue_p50": 710.0,
+          "revenue_p90": 750.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-10-27 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2022-12-31",
+          "basis": "gaap",
+          "revenue_p10": 14000.0,
+          "revenue_p50": 14500.0,
+          "revenue_p90": 15000.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2022-12-31",
+          "basis": "non_gaap",
+          "revenue_p10": 14000.0,
+          "revenue_p50": 14500.0,
+          "revenue_p90": 15000.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-11-01 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2022-12-31",
+          "basis": "non_gaap",
+          "revenue_p10": 5200.0,
+          "revenue_p50": 5500.0,
+          "revenue_p90": 5800.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-12-01 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-01-28",
+          "basis": "gaap",
+          "revenue_p10": 1330.0,
+          "revenue_p50": 1400.0,
+          "revenue_p90": 1470.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-01-28",
+          "basis": "non_gaap",
+          "revenue_p10": 1330.0,
+          "revenue_p50": 1400.0,
+          "revenue_p90": 1470.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-01-25 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-04-02",
+          "basis": "consolidated",
+          "revenue_p10": 550.0,
+          "revenue_p50": 590.0,
+          "revenue_p90": 630.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-02-02 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-03-31",
+          "basis": "gaap",
+          "revenue_p10": 2191.0,
+          "revenue_p50": 2223.5,
+          "revenue_p90": 2256.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 2191.0,
+          "revenue_p50": 2223.5,
+          "revenue_p90": 2256.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-04-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-07-02",
+          "basis": "consolidated",
+          "revenue_p10": 625.0,
+          "revenue_p50": 655.0,
+          "revenue_p90": 685.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-04-27 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-07-01",
+          "basis": "gaap",
+          "revenue_p10": 11500.0,
+          "revenue_p50": 12000.0,
+          "revenue_p90": 12500.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-07-01",
+          "basis": "non_gaap",
+          "revenue_p10": 11500.0,
+          "revenue_p50": 12000.0,
+          "revenue_p90": 12500.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-05-02 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2023-07-01",
+          "basis": "non_gaap",
+          "revenue_p10": 5000.0,
+          "revenue_p50": 5300.0,
+          "revenue_p90": 5600.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-05-04 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-06-30",
+          "basis": "gaap",
+          "revenue_p10": 2255.0,
+          "revenue_p50": 2288.5,
+          "revenue_p90": 2322.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2255.0,
+          "revenue_p50": 2288.5,
+          "revenue_p90": 2322.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-05-25 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-07-29",
+          "basis": "gaap",
+          "revenue_p10": 1263.5,
+          "revenue_p50": 1330.0,
+          "revenue_p90": 1396.5,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-07-29",
+          "basis": "non_gaap",
+          "revenue_p10": 1263.5,
+          "revenue_p50": 1330.0,
+          "revenue_p90": 1396.5,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-07-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-10-01",
+          "basis": "consolidated",
+          "revenue_p10": 650.0,
+          "revenue_p50": 680.0,
+          "revenue_p90": 710.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-07-27 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-09-30",
+          "basis": "gaap",
+          "revenue_p10": 12900.0,
+          "revenue_p50": 13400.0,
+          "revenue_p90": 13900.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 12900.0,
+          "revenue_p50": 13400.0,
+          "revenue_p90": 13900.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-08-03 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-09-30",
+          "basis": "gaap",
+          "revenue_p10": 2220.0,
+          "revenue_p50": 2266.0,
+          "revenue_p90": 2312.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2220.0,
+          "revenue_p50": 2266.0,
+          "revenue_p90": 2312.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-10-25 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-12-31",
+          "basis": "consolidated",
+          "revenue_p10": 640.0,
+          "revenue_p50": 670.0,
+          "revenue_p90": 700.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-01-30 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-03-31",
+          "basis": "consolidated",
+          "revenue_p10": 540.0,
+          "revenue_p50": 565.0,
+          "revenue_p90": 590.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-04-24 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-06-30",
+          "basis": "consolidated",
+          "revenue_p10": 665.0,
+          "revenue_p50": 695.0,
+          "revenue_p90": 725.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-07-24 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-09-29",
+          "basis": "consolidated",
+          "revenue_p10": 680.0,
+          "revenue_p50": 710.0,
+          "revenue_p90": 740.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-10-23 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-12-31",
+          "basis": "consolidated",
+          "revenue_p10": 710.0,
+          "revenue_p50": 735.0,
+          "revenue_p90": 760.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-01-29 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2025-03-30",
+          "basis": "consolidated",
+          "revenue_p10": 660.0,
+          "revenue_p50": 680.0,
+          "revenue_p90": 700.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-01-30 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-03-31",
+          "basis": "gaap",
+          "revenue_p10": 2850.0,
+          "revenue_p50": 3000.0,
+          "revenue_p90": 3150.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 2850.0,
+          "revenue_p50": 3000.0,
+          "revenue_p90": 3150.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-03-29",
+          "basis": "gaap",
+          "revenue_p10": 11700.0,
+          "revenue_p50": 12200.0,
+          "revenue_p90": 12700.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-03-29",
+          "basis": "non_gaap",
+          "revenue_p10": 11700.0,
+          "revenue_p50": 12200.0,
+          "revenue_p90": 12700.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-02-04 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2025-03-29",
+          "basis": "non_gaap",
+          "revenue_p10": 6800.0,
+          "revenue_p50": 7100.0,
+          "revenue_p90": 7400.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-02-06 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-03-31",
+          "basis": "gaap",
+          "revenue_p10": 920.0,
+          "revenue_p50": 960.0,
+          "revenue_p90": 1000.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 920.0,
+          "revenue_p50": 960.0,
+          "revenue_p90": 1000.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-03-05 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-05-03",
+          "basis": "gaap",
+          "revenue_p10": 1781.25,
+          "revenue_p50": 1875.0,
+          "revenue_p90": 1968.75,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-05-03",
+          "basis": "non_gaap",
+          "revenue_p10": 1781.25,
+          "revenue_p50": 1875.0,
+          "revenue_p90": 1968.75,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-04-24 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-06-28",
+          "basis": "gaap",
+          "revenue_p10": 11200.0,
+          "revenue_p50": 11800.0,
+          "revenue_p90": 12400.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-06-28",
+          "basis": "non_gaap",
+          "revenue_p10": 11200.0,
+          "revenue_p50": 11800.0,
+          "revenue_p90": 12400.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-04-28 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2025-06-29",
+          "basis": "consolidated",
+          "revenue_p10": 610.0,
+          "revenue_p50": 645.0,
+          "revenue_p90": 680.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-04-30 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-06-30",
+          "basis": "gaap",
+          "revenue_p10": 2925.0,
+          "revenue_p50": 3075.0,
+          "revenue_p90": 3225.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2925.0,
+          "revenue_p50": 3075.0,
+          "revenue_p90": 3225.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-05-06 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2025-06-28",
+          "basis": "non_gaap",
+          "revenue_p10": 7100.0,
+          "revenue_p50": 7400.0,
+          "revenue_p90": 7700.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-05-08 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "gaap",
+          "revenue_p10": 1020.0,
+          "revenue_p50": 1045.0,
+          "revenue_p90": 1070.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 1020.0,
+          "revenue_p50": 1045.0,
+          "revenue_p90": 1070.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-05-29 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-08-02",
+          "basis": "gaap",
+          "revenue_p10": 1900.0,
+          "revenue_p50": 2000.0,
+          "revenue_p90": 2100.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-08-02",
+          "basis": "non_gaap",
+          "revenue_p10": 1900.0,
+          "revenue_p50": 2000.0,
+          "revenue_p90": 2100.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "gaap",
+          "revenue_p10": 1045.0,
+          "revenue_p50": 1057.5,
+          "revenue_p90": 1070.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 1045.0,
+          "revenue_p50": 1057.5,
+          "revenue_p90": 1070.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-07-24 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-09-27",
+          "basis": "gaap",
+          "revenue_p10": 12600.0,
+          "revenue_p50": 13100.0,
+          "revenue_p90": 13600.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-09-27",
+          "basis": "non_gaap",
+          "revenue_p10": 12600.0,
+          "revenue_p50": 13100.0,
+          "revenue_p90": 13600.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-07-29 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2025-09-28",
+          "basis": "consolidated",
+          "revenue_p10": 710.0,
+          "revenue_p50": 740.0,
+          "revenue_p90": 770.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-07-31 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-09-30",
+          "basis": "gaap",
+          "revenue_p10": 3000.0,
+          "revenue_p50": 3150.0,
+          "revenue_p90": 3300.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 3000.0,
+          "revenue_p50": 3150.0,
+          "revenue_p90": 3300.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-08-05 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2025-09-27",
+          "basis": "non_gaap",
+          "revenue_p10": 8400.0,
+          "revenue_p50": 8700.0,
+          "revenue_p90": 9000.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-08-07 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-09-30",
+          "basis": "gaap",
+          "revenue_p10": 1110.0,
+          "revenue_p50": 1130.0,
+          "revenue_p90": 1150.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 1110.0,
+          "revenue_p50": 1130.0,
+          "revenue_p90": 1150.0,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-08-28 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-11-01",
+          "basis": "gaap",
+          "revenue_p10": 1957.0,
+          "revenue_p50": 2060.0,
+          "revenue_p90": 2163.0,
+          "gross_margin_forecast_bp": null
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-11-01",
+          "basis": "non_gaap",
+          "revenue_p10": 1957.0,
+          "revenue_p50": 2060.0,
+          "revenue_p90": 2163.0,
+          "gross_margin_forecast_bp": null
+        }
+      ]
+    },
+    "pool": {
+      "2022-01-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-04-03",
+          "basis": "consolidated",
+          "revenue_p10": 718.4526270885176,
+          "revenue_p50": 745.1608527131783,
+          "revenue_p90": 779.6076977039019,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-02-03 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2022-03-31",
+          "basis": "gaap",
+          "revenue_p10": 1779.0795503529532,
+          "revenue_p50": 1843.308675085438,
+          "revenue_p90": 1936.5797688172042,
+          "gross_margin_forecast_bp": 6611.012722545682
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2022-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 1779.0795503529532,
+          "revenue_p50": 1843.308675085438,
+          "revenue_p90": 1936.5797688172042,
+          "gross_margin_forecast_bp": 6640.0
+        }
+      ],
+      "2022-04-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-07-03",
+          "basis": "consolidated",
+          "revenue_p10": 807.2061271646945,
+          "revenue_p50": 836.5729969079348,
+          "revenue_p90": 877.1952956989247,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-04-28 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2022-06-30",
+          "basis": "gaap",
+          "revenue_p10": 2372.6967980295567,
+          "revenue_p50": 2459.0175969718084,
+          "revenue_p90": 2578.4225358422937,
+          "gross_margin_forecast_bp": 6077.2244564106095
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2022-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2372.6967980295567,
+          "revenue_p50": 2459.0175969718084,
+          "revenue_p90": 2578.4225358422937,
+          "gross_margin_forecast_bp": 6265.0
+        }
+      ],
+      "2022-07-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-10-02",
+          "basis": "consolidated",
+          "revenue_p10": 784.2197044334976,
+          "revenue_p50": 811.8399526907157,
+          "revenue_p90": 852.8100358422939,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-10-25 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2022-12-31",
+          "basis": "consolidated",
+          "revenue_p10": 695.0555492610838,
+          "revenue_p50": 719.9702554002384,
+          "revenue_p90": 754.0968008170164,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2022-10-27 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2022-12-31",
+          "basis": "gaap",
+          "revenue_p10": 14194.79642857143,
+          "revenue_p50": 14703.6178919767,
+          "revenue_p90": 15400.568467389772,
+          "gross_margin_forecast_bp": 4162.5035245635
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2022-12-31",
+          "basis": "non_gaap",
+          "revenue_p10": 14194.79642857143,
+          "revenue_p50": 14703.6178919767,
+          "revenue_p90": 15400.568467389772,
+          "gross_margin_forecast_bp": 4500.0
+        }
+      ],
+      "2022-11-01 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2022-12-31",
+          "basis": "non_gaap",
+          "revenue_p10": 5387.871798029557,
+          "revenue_p50": 5577.234372818748,
+          "revenue_p90": 5836.397710945203,
+          "gross_margin_forecast_bp": 5090.0
+        }
+      ],
+      "2022-12-01 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-01-28",
+          "basis": "gaap",
+          "revenue_p10": 1369.0104514752934,
+          "revenue_p50": 1419.3952721275425,
+          "revenue_p90": 1483.644113255388,
+          "gross_margin_forecast_bp": 4946.416933817694
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-01-28",
+          "basis": "non_gaap",
+          "revenue_p10": 1369.0104514752934,
+          "revenue_p50": 1419.3952721275425,
+          "revenue_p90": 1483.644113255388,
+          "gross_margin_forecast_bp": 6390.0
+        }
+      ],
+      "2023-01-25 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-04-02",
+          "basis": "consolidated",
+          "revenue_p10": 577.0516408511503,
+          "revenue_p50": 598.1650262872663,
+          "revenue_p90": 624.9712589097056,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-02-02 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-03-31",
+          "basis": "gaap",
+          "revenue_p10": 2171.7602356406483,
+          "revenue_p50": 2254.23830749354,
+          "revenue_p90": 2362.6480645161287,
+          "gross_margin_forecast_bp": 6808.802159977387
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 2171.7602356406483,
+          "revenue_p50": 2254.23830749354,
+          "revenue_p90": 2362.6480645161287,
+          "gross_margin_forecast_bp": 6797.5
+        }
+      ],
+      "2023-04-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-07-02",
+          "basis": "consolidated",
+          "revenue_p10": 640.129893352293,
+          "revenue_p50": 664.064563081626,
+          "revenue_p90": 695.0619092125651,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-04-27 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-07-01",
+          "basis": "gaap",
+          "revenue_p10": 11727.570565232849,
+          "revenue_p50": 12166.068331266431,
+          "revenue_p90": 12733.95864206226,
+          "gross_margin_forecast_bp": 3337.22445641061
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-07-01",
+          "basis": "non_gaap",
+          "revenue_p10": 11727.570565232849,
+          "revenue_p50": 12166.068331266431,
+          "revenue_p90": 12733.95864206226,
+          "gross_margin_forecast_bp": 3725.0
+        }
+      ],
+      "2023-05-02 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2023-07-01",
+          "basis": "non_gaap",
+          "revenue_p10": 5181.680615509624,
+          "revenue_p50": 5374.425850170794,
+          "revenue_p90": 5638.088709677419,
+          "gross_margin_forecast_bp": 4962.5
+        }
+      ],
+      "2023-05-04 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-06-30",
+          "basis": "gaap",
+          "revenue_p10": 2237.8431558580064,
+          "revenue_p50": 2320.2043430456292,
+          "revenue_p90": 2433.9304838709677,
+          "gross_margin_forecast_bp": 6824.800988680753
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2237.8431558580064,
+          "revenue_p50": 2320.2043430456292,
+          "revenue_p90": 2433.9304838709677,
+          "gross_margin_forecast_bp": 6802.5
+        }
+      ],
+      "2023-05-25 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-07-29",
+          "basis": "gaap",
+          "revenue_p10": 1301.062723071454,
+          "revenue_p50": 1348.4255085211653,
+          "revenue_p90": 1413.8758064516128,
+          "gross_margin_forecast_bp": 4569.783259602164
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2023-07-29",
+          "basis": "non_gaap",
+          "revenue_p10": 1301.062723071454,
+          "revenue_p50": 1348.4255085211653,
+          "revenue_p90": 1413.8758064516128,
+          "gross_margin_forecast_bp": 6012.5
+        }
+      ],
+      "2023-07-26 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-10-01",
+          "basis": "consolidated",
+          "revenue_p10": 665.3335351175664,
+          "revenue_p50": 689.5489770030453,
+          "revenue_p90": 722.7193548387096,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2023-07-27 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-09-30",
+          "basis": "gaap",
+          "revenue_p10": 13110.98436849322,
+          "revenue_p50": 13588.17101741295,
+          "revenue_p90": 14241.822580645161,
+          "gross_margin_forecast_bp": 3924.7655305235758
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2023-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 13110.98436849322,
+          "revenue_p50": 13588.17101741295,
+          "revenue_p90": 14241.822580645161,
+          "gross_margin_forecast_bp": 4275.0
+        }
+      ],
+      "2023-08-03 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-09-30",
+          "basis": "gaap",
+          "revenue_p10": 2219.053614778325,
+          "revenue_p50": 2297.392633315008,
+          "revenue_p90": 2412.1935483870966,
+          "gross_margin_forecast_bp": 6824.765530523576
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2023-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 2219.053614778325,
+          "revenue_p50": 2297.392633315008,
+          "revenue_p90": 2412.1935483870966,
+          "gross_margin_forecast_bp": 6817.5
+        }
+      ],
+      "2023-10-25 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2023-12-31",
+          "basis": "consolidated",
+          "revenue_p10": 656.5623743842365,
+          "revenue_p50": 679.2820230896095,
+          "revenue_p90": 712.9016129032258,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-01-30 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-03-31",
+          "basis": "consolidated",
+          "revenue_p10": 554.9285159947415,
+          "revenue_p50": 573.2551202935107,
+          "revenue_p90": 600.0911161431187,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-04-24 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-06-30",
+          "basis": "consolidated",
+          "revenue_p10": 681.290868226601,
+          "revenue_p50": 704.6181241858475,
+          "revenue_p90": 736.8516977743343,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-07-24 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-09-29",
+          "basis": "consolidated",
+          "revenue_p10": 697.3437988606486,
+          "revenue_p50": 719.7066968130921,
+          "revenue_p90": 753.4871331607217,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2024-10-23 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2024-12-31",
+          "basis": "consolidated",
+          "revenue_p10": 722.9821058282209,
+          "revenue_p50": 745.1716852900689,
+          "revenue_p90": 778.3555120609035,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-01-29 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2025-03-30",
+          "basis": "consolidated",
+          "revenue_p10": 669.5995139216611,
+          "revenue_p50": 689.9353660169686,
+          "revenue_p90": 719.3077932103114,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-01-30 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-03-31",
+          "basis": "gaap",
+          "revenue_p10": 2954.115502595564,
+          "revenue_p50": 3043.832497133685,
+          "revenue_p90": 3173.4167347513735,
+          "gross_margin_forecast_bp": 6065.5142603941
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 2954.115502595564,
+          "revenue_p50": 3043.832497133685,
+          "revenue_p90": 3173.4167347513735,
+          "gross_margin_forecast_bp": 6180.0
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-03-29",
+          "basis": "gaap",
+          "revenue_p10": 12013.403043888628,
+          "revenue_p50": 12378.25215501032,
+          "revenue_p90": 12905.228054655585,
+          "gross_margin_forecast_bp": 3385.5142603941003
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-03-29",
+          "basis": "non_gaap",
+          "revenue_p10": 12013.403043888628,
+          "revenue_p50": 12378.25215501032,
+          "revenue_p90": 12905.228054655585,
+          "gross_margin_forecast_bp": 3580.0
+        }
+      ],
+      "2025-02-04 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2025-03-29",
+          "basis": "non_gaap",
+          "revenue_p10": 6992.915034607519,
+          "revenue_p50": 7207.773119226639,
+          "revenue_p90": 7510.181438700285,
+          "gross_margin_forecast_bp": 5380.0
+        }
+      ],
+      "2025-02-06 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-03-31",
+          "basis": "gaap",
+          "revenue_p10": 945.7248513449741,
+          "revenue_p50": 974.5721400644469,
+          "revenue_p90": 1015.4289494294972,
+          "gross_margin_forecast_bp": 5221.158021712907
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-03-31",
+          "basis": "non_gaap",
+          "revenue_p10": 945.7248513449741,
+          "revenue_p50": 974.5721400644469,
+          "revenue_p90": 1015.4289494294972,
+          "gross_margin_forecast_bp": 5280.0
+        }
+      ],
+      "2025-03-05 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-05-03",
+          "basis": "gaap",
+          "revenue_p10": 1847.3180155733835,
+          "revenue_p50": 1903.8157894736844,
+          "revenue_p90": 1983.2282187632059,
+          "gross_margin_forecast_bp": 5056.158021712907
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-05-03",
+          "basis": "non_gaap",
+          "revenue_p10": 1847.3180155733835,
+          "revenue_p50": 1903.8157894736844,
+          "revenue_p90": 1983.2282187632059,
+          "gross_margin_forecast_bp": 5980.0
+        }
+      ],
+      "2025-04-24 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-06-28",
+          "basis": "gaap",
+          "revenue_p10": 11627.041458235017,
+          "revenue_p50": 11979.11588829216,
+          "revenue_p90": 12480.91834342865,
+          "gross_margin_forecast_bp": 3438.534297065457
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-06-28",
+          "basis": "non_gaap",
+          "revenue_p10": 11627.041458235017,
+          "revenue_p50": 11979.11588829216,
+          "revenue_p90": 12480.91834342865,
+          "gross_margin_forecast_bp": 3630.0
+        }
+      ],
+      "2025-04-28 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2025-06-29",
+          "basis": "consolidated",
+          "revenue_p10": 635.614423076923,
+          "revenue_p50": 654.9126315789474,
+          "revenue_p90": 682.2088709677419,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-04-30 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-06-30",
+          "basis": "gaap",
+          "revenue_p10": 3030.2548076923076,
+          "revenue_p50": 3122.2578947368424,
+          "revenue_p90": 3252.391129032258,
+          "gross_margin_forecast_bp": 6180.910572418008
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 3030.2548076923076,
+          "revenue_p50": 3122.2578947368424,
+          "revenue_p90": 3252.391129032258,
+          "gross_margin_forecast_bp": 6280.0
+        }
+      ],
+      "2025-05-06 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2025-06-28",
+          "basis": "non_gaap",
+          "revenue_p10": 7294.844102564102,
+          "revenue_p50": 7513.726315789475,
+          "revenue_p90": 7825.233381479698,
+          "gross_margin_forecast_bp": 4280.0
+        }
+      ],
+      "2025-05-08 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "gaap",
+          "revenue_p10": 1030.328467948718,
+          "revenue_p50": 1061.5623917197454,
+          "revenue_p90": 1104.9327038196116,
+          "gross_margin_forecast_bp": 5231.08268697725
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 1030.328467948718,
+          "revenue_p50": 1061.5623917197454,
+          "revenue_p90": 1104.9327038196116,
+          "gross_margin_forecast_bp": 5300.0
+        }
+      ],
+      "2025-05-29 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-08-02",
+          "basis": "gaap",
+          "revenue_p10": 1972.2615384615385,
+          "revenue_p50": 2030.7368421052633,
+          "revenue_p90": 2114.4795377948963,
+          "gross_margin_forecast_bp": 5060.910572418008
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-08-02",
+          "basis": "non_gaap",
+          "revenue_p10": 1972.2615384615385,
+          "revenue_p50": 2030.7368421052633,
+          "revenue_p90": 2114.4795377948963,
+          "gross_margin_forecast_bp": 5930.0
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "gaap",
+          "revenue_p10": 1042.8332884615386,
+          "revenue_p50": 1073.752105263158,
+          "revenue_p90": 1118.0310556090515,
+          "gross_margin_forecast_bp": 5230.910572418008
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-06-30",
+          "basis": "non_gaap",
+          "revenue_p10": 1042.8332884615386,
+          "revenue_p50": 1073.752105263158,
+          "revenue_p90": 1118.0310556090515,
+          "gross_margin_forecast_bp": 5300.0
+        }
+      ],
+      "2025-07-24 23:59:59": [
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-09-27",
+          "basis": "gaap",
+          "revenue_p10": 12922.780512820513,
+          "revenue_p50": 13301.326315789474,
+          "revenue_p90": 13856.593923087758,
+          "gross_margin_forecast_bp": 3416.1580217129067
+        },
+        {
+          "issuer_id": "Sa1d2c920",
+          "fiscal_period": "2025-09-27",
+          "basis": "non_gaap",
+          "revenue_p10": 12922.780512820513,
+          "revenue_p50": 13301.326315789474,
+          "revenue_p90": 13856.593923087758,
+          "gross_margin_forecast_bp": 3580.0
+        }
+      ],
+      "2025-07-29 23:59:59": [
+        {
+          "issuer_id": "S5f7f04ca",
+          "fiscal_period": "2025-09-28",
+          "basis": "consolidated",
+          "revenue_p10": 729.9891282051282,
+          "revenue_p50": 751.3726315789474,
+          "revenue_p90": 782.7388933652627,
+          "gross_margin_forecast_bp": null
+        }
+      ],
+      "2025-07-31 23:59:59": [
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-09-30",
+          "basis": "gaap",
+          "revenue_p10": 3107.386153846154,
+          "revenue_p50": 3198.41052631579,
+          "revenue_p90": 3331.929073108888,
+          "gross_margin_forecast_bp": 6076.158021712907
+        },
+        {
+          "issuer_id": "S3bfe1877",
+          "fiscal_period": "2025-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 3107.386153846154,
+          "revenue_p50": 3198.41052631579,
+          "revenue_p90": 3331.929073108888,
+          "gross_margin_forecast_bp": 6180.0
+        }
+      ],
+      "2025-08-05 23:59:59": [
+        {
+          "issuer_id": "S0fd3e4e7",
+          "fiscal_period": "2025-09-27",
+          "basis": "non_gaap",
+          "revenue_p10": 8583.788076923076,
+          "revenue_p50": 8832.06001933405,
+          "revenue_p90": 9202.324854204819,
+          "gross_margin_forecast_bp": 5380.0
+        }
+      ],
+      "2025-08-07 23:59:59": [
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-09-30",
+          "basis": "gaap",
+          "revenue_p10": 1115.2911666666666,
+          "revenue_p50": 1147.9095719074758,
+          "revenue_p90": 1195.206587124947,
+          "gross_margin_forecast_bp": 5533.534297065457
+        },
+        {
+          "issuer_id": "S7be8fa11",
+          "fiscal_period": "2025-09-30",
+          "basis": "non_gaap",
+          "revenue_p10": 1115.2911666666666,
+          "revenue_p50": 1147.9095719074758,
+          "revenue_p90": 1195.206587124947,
+          "gross_margin_forecast_bp": 5580.0
+        }
+      ],
+      "2025-08-28 23:59:59": [
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-11-01",
+          "basis": "gaap",
+          "revenue_p10": 2033.5369230769231,
+          "revenue_p50": 2093.639668789809,
+          "revenue_p90": 2178.837634408602,
+          "gross_margin_forecast_bp": 5185.910572418008
+        },
+        {
+          "issuer_id": "Sb9344104",
+          "fiscal_period": "2025-11-01",
+          "basis": "non_gaap",
+          "revenue_p10": 2033.5369230769231,
+          "revenue_p50": 2093.639668789809,
+          "revenue_p90": 2178.837634408602,
+          "gross_margin_forecast_bp": 5955.0
+        }
+      ]
+    }
+  },
+  "counts": {
+    "train": 57,
+    "test_periods": 42,
+    "revisions": 1,
+    "gm_firms": 5,
+    "gm_periods": 25,
+    "below": 2,
+    "breach": 0
+  },
+  "minimum": {
+    "train": 40,
+    "test_periods": 30
+  },
+  "blocked": [],
+  "training": {
+    "raw": {
+      "n": 74,
+      "points": 0.0,
+      "loss": {
+        "p50": 0.028903267823573185,
+        "p10": 0.006493484832715066,
+        "p90": 0.008142890836999013
+      },
+      "gain": {
+        "p50": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+      },
+      "pool_gain": {
+        "p50": -0.15306320919556127,
+        "p10": -0.19114158559238006,
+        "p90": 0.017363855070447482
+      }
+    },
+    "pool": {
+      "n": 74,
+      "points": 2.77353491353407,
+      "loss": {
+        "p50": 0.026741250522577725,
+        "p10": 0.005757678192499827,
+        "p90": 0.009141164471913597
+      },
+      "gain": {
+        "p50": 0.14161380117544833,
+        "p10": 0.1694824531660498,
+        "p90": 0.04944264957150816
+      },
+      "pool_gain": {
+        "p50": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+      }
+    },
+    "shrink": {
+      "n": 74,
+      "points": 14.116108944310525,
+      "loss": {
+        "p50": 0.025905816295131657,
+        "p10": 0.006725090730032722,
+        "p90": 0.009590775855226304
+      },
+      "gain": {
+        "p50": 0.33616742480071865,
+        "p10": 0.2909721132659521,
+        "p90": -0.06297262156563321
+      },
+      "pool_gain": {
+        "p50": 0.21243489802705662,
+        "p10": 0.14308385202170534,
+        "p90": -0.0783248642045472
+      }
+    },
+    "ridge": {
+      "n": 74,
+      "points": 7.935968355645759,
+      "loss": {
+        "p50": 0.025317680552411122,
+        "p10": 0.00664924187658568,
+        "p90": 0.009808989025433907
+      },
+      "gain": {
+        "p50": 0.2515480642794225,
+        "p10": 0.15471984061202862,
+        "p90": -0.10818781917522587
+      },
+      "pool_gain": {
+        "p50": 0.12097410272350337,
+        "p10": -0.01058087815611568,
+        "p90": -0.1253855982463816
+      }
+    },
+    "financial": {
+      "n": 74,
+      "points": 12.726697766698459,
+      "loss": {
+        "p50": 0.025856468223524883,
+        "p10": 0.006731045388676549,
+        "p90": 0.008773722065201803
+      },
+      "gain": {
+        "p50": 0.29503307257148487,
+        "p10": 0.28423040245770914,
+        "p90": -0.03638887173880562
+      },
+      "pool_gain": {
+        "p50": 0.16797485311528512,
+        "p10": 0.13548057941489264,
+        "p90": -0.0769644939440158
+      }
+    },
+    "peers": {
+      "n": 74,
+      "points": 12.268358046654043,
+      "loss": {
+        "p50": 0.02603392003248257,
+        "p10": 0.006850156548662864,
+        "p90": 0.00879901283119751
+      },
+      "gain": {
+        "p50": 0.2830593936591587,
+        "p10": 0.27362881712743975,
+        "p90": -0.05249200315996695
+      },
+      "pool_gain": {
+        "p50": 0.15503310799591463,
+        "p10": 0.1235241568356463,
+        "p90": -0.09138957220483794
+      }
+    },
+    "trees": {
+      "n": 74,
+      "points": 12.035638303946408,
+      "loss": {
+        "p50": 0.02633830072356851,
+        "p10": 0.006885068767502593,
+        "p90": 0.009140019621831188
+      },
+      "gain": {
+        "p50": 0.27679690363146764,
+        "p10": 0.2694620916830158,
+        "p90": -0.059834996283021094
+      },
+      "pool_gain": {
+        "p50": 0.14826429864797533,
+        "p10": 0.11882494170571777,
+        "p90": -0.09818042586658177
+      }
+    }
+  },
+  "stability": {
+    "by_year": {
+      "2018": -1.0511021359133539,
+      "2019": -0.017475905929228576,
+      "2020": -0.027637135230946908,
+      "2021": 0.4616205075207559
+    },
+    "positive_leave_one_out": 1,
+    "bootstrap": [
+      -0.45160562340272076,
+      0.3842922014241514
+    ]
+  }
+}

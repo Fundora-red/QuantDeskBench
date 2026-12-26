@@ -1,0 +1,22 @@
+services:
+  main:
+    network_mode: none
+    volumes:
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/train"
+        target: /sandbox/public_train
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/validation"
+        target: /sandbox/public_validation
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/private"
+        target: /tests/private_data
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="机器人举起放大镜，核对两条实验曲线在留出期的分歧">
+  <g fill="none" stroke="#14161A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- 极简地平线 -->
+    <line x1="92" y1="518" x2="1108" y2="518" stroke-width="4.2"/>
+
+    <!-- 天空极简小海鸥（呼应首页风格） -->
+    <path d="M294 108 Q304 98 314 108 Q324 98 334 108 M348 140 Q356 132 364 140 Q372 132 380 140" stroke-width="3.6"/>
+
+    <!-- ========== 实验曲线看板 ========== -->
+    <!-- 支架腿 -->
+    <path d="M620 392 L578 518 L596 518 L636 392 Z" fill="#ECECE8"/>
+    <path d="M884 392 L924 518 L906 518 L868 392 Z" fill="#ECECE8"/>
+
+    <!-- 看板柔和投影层 -->
+    <rect x="514" y="88" width="484" height="312" rx="18" fill="#ECECE8"/>
+    <!-- 看板主面板 -->
+    <rect x="502" y="76" width="484" height="312" rx="18" fill="#ffffff"/>
+
+    <!-- 留出期淡蓝灰背景区 -->
+    <rect x="782" y="108" width="166" height="236" rx="4" fill="#ECECE8" stroke="none"/>
+
+    <!-- 坐标轴与留出期分隔线 -->
+    <path d="M546 112 L546 344 L948 344" stroke-width="3.6"/>
+    <line x1="782" y1="108" x2="782" y2="344" stroke-width="3.2"/>
+
+    <!-- 极简水平参考虚线 -->
+    <path d="M554 166 L944 166 M554 226 L944 226 M554 286 L944 286" stroke-width="2.4" stroke-dasharray="7 10" opacity="0.28"/>
+
+    <!-- 深蓝实验曲线（一路走高） -->
+    <path d="M550 310 L598 270 L632 280 L688 218 L726 228 L756 196 L782 204 L820 172 L852 182 L894 142 L934 146" stroke-width="5"/>
+
+    <!-- 金色留出期分歧曲线（进入留出期后回落分叉） -->
+    <path d="M782 204 L818 228 L856 212 L890 268 L932 248" stroke="#C82D26" stroke-width="5.6"/>
+    <circle cx="932" cy="248" r="9.5" fill="#C82D26" stroke-width="3.6"/>
+
+    <!-- 看板底部极简指示条 -->
+    <line x1="756" y1="368" x2="812" y2="368" stroke-width="6.5"/>
+    <line x1="826" y1="368" x2="836" y2="368" stroke-width="6.5"/>
+
+    <!-- ========== 右下角评分夹板 ========== -->
+    <g transform="translate(972 372) rotate(8)">
+      <rect x="0" y="6" width="102" height="126" rx="12" fill="#ECECE8"/>
+      <rect x="10" y="16" width="82" height="106" rx="6" fill="#ffffff" stroke-width="3.4"/>
+      <rect x="31" y="-2" width="40" height="18" rx="6" fill="#14161A"/>
+      <!-- 三行金色对勾与简短横线 -->
+      <path d="M21 44 L27 50 L39 34" stroke="#C82D26" stroke-width="4.4"/>
+      <line x1="50" y1="43" x2="78" y2="43" stroke-width="3.4"/>
+      <path d="M21 72 L27 78 L39 62" stroke="#C82D26" stroke-width="4.4"/>
+      <line x1="50" y1="71" x2="80" y2="71" stroke-width="3.4"/>
+      <path d="M21 100 L27 106 L39 90" stroke="#C82D26" stroke-width="4.4"/>
+      <line x1="50" y1="99" x2="72" y2="99" stroke-width="3.4"/>
+    </g>
+
+    <!-- ========== 放大镜（斜举在看板左缘） ========== -->
+    <!-- 手柄 -->
+    <path d="M510 288 L434 350" stroke-width="18"/>
+    <path d="M510 288 L434 350" stroke="#C82D26" stroke-width="10"/>
+    <!-- 镜片与镜框 -->
+    <circle cx="568" cy="236" r="76" fill="#F0F2F5" fill-opacity="0.48" stroke-width="12"/>
+    <circle cx="568" cy="236" r="76" stroke="#ffffff" stroke-width="4.5"/>
+    <circle cx="568" cy="236" r="82" stroke-width="3.2"/>
+    <circle cx="568" cy="236" r="70" stroke-width="3.2"/>
+    <!-- 镜片高光 -->
+    <path d="M516 218 Q526 184 560 176" stroke="#ffffff" stroke-width="7.5"/>
+
+    <!-- ========== 新版小机器人（与 hero.svg 完全统一规范） ========== -->
+    <g id="robot">
+
+      <!-- 右臂（平滑上举握放大镜手柄） -->
+      <path d="M332 328 C368 338 400 342 436 322 C448 315 462 324 456 338 C450 350 432 362 404 370 C376 378 346 374 328 364 Z" fill="#ffffff"/>
+      <!-- 右手腕分界线 -->
+      <path d="M416 333 C423 341 426 350 426 360" stroke-width="3.8"/>
+
+      <!-- 双腿（自然站立，微显立体） -->
+      <!-- 左腿 -->
+      <path d="M254 422 L250 492 L286 492 L288 422 Z" fill="#ffffff"/>
+      <path d="M244 492 C244 484 256 480 270 480 C284 480 294 486 294 496 L294 516 L242 516 Z" fill="#14161A"/>
+      <!-- 右腿 -->
+      <path d="M310 422 L312 492 L348 492 L344 422 Z" fill="#ffffff"/>
+      <path d="M306 496 C306 486 316 480 330 480 C344 480 356 484 356 492 L358 516 L306 516 Z" fill="#14161A"/>
+      <!-- 右膝精致双环关节（与 hero.svg 呼应） -->
+      <circle cx="330" cy="456" r="10" fill="#ffffff" stroke-width="3.2"/>
+      <circle cx="330" cy="456" r="4.8" fill="#C82D26" stroke-width="2.2"/>
+
+      <!-- 躯干 -->
+      <rect x="248" y="314" width="102" height="114" rx="36" fill="#ffffff"/>
+      <!-- 躯干底部深蓝底盘 -->
+      <path d="M252 402 L346 402 C342 418 326 428 300 428 C272 428 256 418 252 402 Z" fill="#14161A"/>
+
+      <!-- 左臂（自然叉腰，流畅一体曲线，手掌稳稳落在腰侧） -->
+      <path d="M256 326 C226 334 206 354 212 376 C217 394 234 401 254 398 C264 396 266 382 254 378 C244 375 239 371 239 365 C239 358 248 352 262 348 C272 345 270 323 256 326 Z" fill="#ffffff"/>
+      <!-- 左手腕分界线 -->
+      <path d="M238 375 C237 383 239 392 243 398" stroke-width="3.8"/>
+
+      <!-- 短脖子 -->
+      <rect x="278" y="294" width="42" height="24" rx="8" fill="#14161A"/>
+
+      <!-- 头部（微仰看向看板与放大镜） -->
+      <g transform="rotate(-10 298 244)">
+        <!-- 天线 -->
+        <path d="M294 186 C286 156 264 140 238 140" stroke-width="4.2"/>
+        <circle cx="230" cy="140" r="10.5" fill="#C82D26" stroke-width="4"/>
+
+        <!-- 圆角方圆大头盔 -->
+        <rect x="234" y="186" width="128" height="112" rx="42" fill="#ffffff"/>
+
+        <!-- 大圆角深蓝面屏 -->
+        <rect x="296" y="196" width="62" height="92" rx="25" fill="#14161A" stroke="none"/>
+
+        <!-- 白色竖椭圆眼睛 + 简洁微笑 -->
+        <ellipse cx="326" cy="238" rx="4.8" ry="10.2" fill="#ffffff" stroke="none"/>
+        <ellipse cx="346" cy="236" rx="4.2" ry="9.4" fill="#ffffff" stroke="none"/>
+        <path d="M332 262 Q340 268 348 260" stroke="#ffffff" stroke-width="3.6"/>
+
+        <!-- 圆耳（白外环 + 金色实心圆点） -->
+        <circle cx="268" cy="248" r="17.5" fill="#ffffff" stroke-width="4"/>
+        <circle cx="268" cy="248" r="9" fill="#C82D26" stroke-width="2.6"/>
+      </g>
+
+    </g>
+  </g>
+</svg>

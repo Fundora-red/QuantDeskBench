@@ -1,0 +1,37 @@
+schema_version = "1.4"
+artifacts = ["/app/submission"]
+
+[task]
+name = "quantdeskbench/06-eval-crypto-hf-perp-tca-risk-approval"
+version = "1.0.0"
+description = "Perpetual Futures TCA & Risk Approval · 永续合约大额买单执行成本与事前风控审批"
+keywords = ["finance", "quantitative-research", "crypto-perpetual", "tca", "risk-approval"]
+
+[metadata]
+title = "Perpetual Futures TCA & Risk Approval"
+domain = "finance"
+task_version = "1.0.0"
+data_included = true
+evaluation_access = "bundled"
+
+[agent]
+user = "10000"
+timeout_sec = 7200
+
+[environment]
+workdir = "/app"
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+storage_mb = 8192
+
+[verifier]
+user = "root"
+environment_mode = "separate"
+timeout_sec = 1800
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+storage_mb = 8192

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "anonymization_level": "B2",
+  "n_stocks": 498,
+  "stock_id_range": [
+    "stock001",
+    "stock498"
+  ],
+  "public_day_id_min": 1,
+  "public_day_id_max": 1258,
+  "recommended_warmup_days": 253,
+  "public_eval_start_day_id": 254,
+  "price_scale_anchor": 100.0,
+  "status_values": [
+    "ACTIVE",
+    "SUSPENDED",
+    "DELISTING_LAST_DAY",
+    "DELISTED",
+    "NOT_LISTED"
+  ],
+  "market_daily_sha256": "dbe78d5249134aca1f758e376c4bd9548d215cd61e5bdee77b5590f58315aeeb"
+}

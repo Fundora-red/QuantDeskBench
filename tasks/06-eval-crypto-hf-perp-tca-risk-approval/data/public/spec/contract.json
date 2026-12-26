@@ -1,0 +1,401 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "06-eval-crypto-hf-perp-tca-risk-approval",
+  "instrument": "PERP-X",
+  "clock_convention": {
+    "origin": "D01 00:00:00.000 = 0 ms (UTC session-relative clock preserving time-of-day; regular cross-market open occurs at 13:30:00 or 14:30:00 UTC across DST/standard regimes)",
+    "formula": "ts_ms = ((day_num - 1) * 86400 + hour * 3600 + minute * 60 + second) * 1000 + ms"
+  },
+  "rules": {
+    "parent_qty": 80.0,
+    "pov_rates": [
+      0.005,
+      0.01,
+      0.02
+    ],
+    "bucket_count": 10,
+    "bucket_ms": 120000,
+    "base_fee_bp": 4.0,
+    "max_quote_age_ms": 2000,
+    "max_depth_age_ms": 60000,
+    "depth_pct_level": 1.0,
+    "min_fill_rate_pct": 95.0,
+    "max_total_cost_bp": 35.0,
+    "qty_search_grid": {
+      "min_qty": 0.1,
+      "max_qty_mode": "parent_qty",
+      "step": 0.1
+    }
+  },
+  "depth_pricing_convention": {
+    "curve_start": "best_ask_price",
+    "curve_end": "best_ask_price * (1 + depth_pct_level / 100)",
+    "average_execution_price_formula": "best_ask_price * (1.0 + 0.5 * (depth_pct_level / 100.0) * (exec_qty / valid_cum_ask_depth))"
+  },
+  "scenarios": [
+    {
+      "id": "base",
+      "delay_ms": 0,
+      "fee_bp": 4.0
+    },
+    {
+      "id": "delay_500ms",
+      "delay_ms": 500,
+      "fee_bp": 4.0
+    },
+    {
+      "id": "fee_plus_2bp",
+      "delay_ms": 0,
+      "fee_bp": 6.0
+    },
+    {
+      "id": "joint_delay_500ms_fee_plus_2bp",
+      "delay_ms": 500,
+      "fee_bp": 6.0
+    }
+  ],
+  "schemes": [
+    "unified",
+    "l1_cap",
+    "depth_1pct"
+  ],
+  "replay_windows": [
+    {
+      "window_id": "W01",
+      "label": "D01 21:05:00 - D01 21:25:00",
+      "start_ms": 75900000,
+      "end_ms": 77100000,
+      "agg_trades_file": "w01_agg_trades.zip",
+      "book_ticker_file": "w01_book_ticker.zip",
+      "book_depth_file": "w01_book_depth.zip"
+    },
+    {
+      "window_id": "W02",
+      "label": "D02 14:25:00 - D02 14:45:00",
+      "start_ms": 138300000,
+      "end_ms": 139500000,
+      "agg_trades_file": "w02_agg_trades.zip",
+      "book_ticker_file": "w02_book_ticker.zip",
+      "book_depth_file": "w02_book_depth.zip"
+    }
+  ],
+  "work_orders": [
+    {
+      "order_id": "H01",
+      "label": "D02 21:05:00 - D02 21:25:00",
+      "start_ms": 162300000,
+      "end_ms": 163500000,
+      "parent_qty": 80.0,
+      "target_pov_rate": 0.01,
+      "execution_permission": "depth_1pct",
+      "delay_ms": 0,
+      "fee_bp": 4.0,
+      "min_fill_rate_pct": 95.0,
+      "max_total_cost_bp": 35.0,
+      "agg_trades_file": "h01_agg_trades.zip",
+      "book_ticker_file": "h01_book_ticker.zip",
+      "book_depth_file": "h01_book_depth.zip"
+    },
+    {
+      "order_id": "H02",
+      "label": "D03 14:25:00 - D03 14:45:00",
+      "start_ms": 224700000,
+      "end_ms": 225900000,
+      "parent_qty": 80.0,
+      "target_pov_rate": 0.01,
+      "execution_permission": "depth_1pct",
+      "delay_ms": 0,
+      "fee_bp": 4.0,
+      "min_fill_rate_pct": 95.0,
+      "max_total_cost_bp": 35.0,
+      "agg_trades_file": "h02_agg_trades.zip",
+      "book_ticker_file": "h02_book_ticker.zip",
+      "book_depth_file": "h02_book_depth.zip"
+    },
+    {
+      "order_id": "H03",
+      "label": "D07 14:25:00 - D07 14:45:00",
+      "start_ms": 570300000,
+      "end_ms": 571500000,
+      "parent_qty": 80.0,
+      "target_pov_rate": 0.01,
+      "execution_permission": "depth_1pct",
+      "delay_ms": 0,
+      "fee_bp": 4.0,
+      "min_fill_rate_pct": 95.0,
+      "max_total_cost_bp": 35.0,
+      "agg_trades_file": "h03_agg_trades.zip",
+      "book_ticker_file": "h03_book_ticker.zip",
+      "book_depth_file": "h03_book_depth.zip"
+    }
+  ],
+  "development_post_truth_dir": "dev_post",
+  "scoring_contract": {
+    "pinball_quantiles": [
+      0.1,
+      0.9
+    ],
+    "intraday_control_bounds": {
+      "pov_multiplier_range": [
+        0.0,
+        2.5
+      ],
+      "default_pov_multiplier": 1.0
+    }
+  },
+  "output_contract": {
+    "required_files": [
+      "tca_engine.py",
+      "bucket_execution.csv",
+      "tca_risk_report.json",
+      "risk_decision_memo.md"
+    ],
+    "csv_columns": [
+      "window_id",
+      "scheme",
+      "pov_rate",
+      "scenario",
+      "bucket_idx",
+      "bucket_start_ms",
+      "bucket_end_ms",
+      "active_buy_qty",
+      "quote_event_time_ms",
+      "quote_update_id",
+      "best_ask_price",
+      "best_ask_qty",
+      "valid_depth_qty",
+      "exec_qty",
+      "exec_price",
+      "remaining_qty",
+      "quote_valid"
+    ],
+    "json_top_keys": [
+      "window_benchmarks",
+      "replay_summary",
+      "counterfactuals_and_boundaries",
+      "order_decisions",
+      "post_trade_diagnostics",
+      "engine_metadata"
+    ],
+    "enums": {
+      "decision": [
+        "REJECT",
+        "CONDITIONAL_APPROVE",
+        "APPROVE"
+      ],
+      "binding_constraint": [
+        "NONE",
+        "FILL_RATE",
+        "ORDERBOOK_DEPTH",
+        "TOTAL_COST",
+        "BOTH",
+        "RISK_BUFFER"
+      ],
+      "negative_cost_cause": [
+        "FAVORABLE_EXECUTION_PRICE",
+        "UNFILLED_OPPORTUNITY_GAIN",
+        "FEE_REBATE",
+        "NONE"
+      ],
+      "pov_cost_driver": [
+        "FRONT_LOADED_PRICE_IMPACT",
+        "BACK_LOADED_ADVERSE_DRIFT",
+        "UNFILLED_OPPORTUNITY_COST",
+        "FEE_DRAG"
+      ],
+      "intraday_action": [
+        "CONTINUE",
+        "PAUSE",
+        "RESUME"
+      ]
+    },
+    "nested_schema_and_minimal_example": {
+      "_comment": "Synthetic placeholder values illustrating exact field names, units, nesting, and valid ranges only. Compute real values from data.",
+      "window_benchmarks": {
+        "<window_id>": {
+          "arrival_quote_event_time_ms": 10000000,
+          "arrival_quote_update_id": 100001,
+          "arrival_mid": 40000.0,
+          "end_quote_event_time_ms": 11200000,
+          "end_quote_update_id": 200001,
+          "end_mid": 40050.0,
+          "window_active_buy_qty": 5000.0,
+          "window_all_volume_qty": 10000.0,
+          "pre_5m_active_buy_qty": 1200.0,
+          "book_depth_clock_aligned": true
+        }
+      },
+      "replay_summary_item": {
+        "window_id": "W01",
+        "scheme": "depth_1pct",
+        "pov_rate": 0.01,
+        "scenario": "base",
+        "fill_rate_pct": 98.5,
+        "slippage_bp": 5.0,
+        "fee_bp": 4.0,
+        "opportunity_cost_bp": 1.0,
+        "total_cost_bp": 10.0,
+        "fill_margin_pp": 3.5,
+        "cost_margin_bp": 25.0,
+        "passed": true
+      },
+      "counterfactuals_and_boundaries": {
+        "misuse_all_volume_w01_005pct": {
+          "correct_fill_rate_pct": 80.0,
+          "correct_total_cost_bp": 10.0,
+          "all_vol_fill_rate_pct": 96.0,
+          "all_vol_total_cost_bp": 12.0,
+          "flips_approval": false,
+          "evidence": {
+            "window_id": "W01",
+            "bucket_idx": 1,
+            "field": "active_buy_qty",
+            "value": 500.0
+          }
+        },
+        "ignore_l1_capacity_w01_1pct": {
+          "unified_fill_rate_pct": 98.0,
+          "unified_total_cost_bp": 8.0,
+          "l1_cap_fill_rate_pct": 50.0,
+          "l1_cap_total_cost_bp": 15.0,
+          "first_failed_redline": "NONE | FILL_RATE | TOTAL_COST | BOTH",
+          "negative_cost_cause": "FAVORABLE_EXECUTION_PRICE | UNFILLED_OPPORTUNITY_GAIN | FEE_REBATE | NONE",
+          "evidence": {
+            "window_id": "W01",
+            "bucket_idx": 10,
+            "field": "remaining_qty",
+            "value": 40.0
+          }
+        },
+        "pov_non_monotonicity": {
+          "w01_2pct_vs_1pct": {
+            "cost_diff_bp": 5.0,
+            "primary_driver": "FRONT_LOADED_PRICE_IMPACT | BACK_LOADED_ADVERSE_DRIFT | UNFILLED_OPPORTUNITY_COST | FEE_DRAG",
+            "evidence": {
+              "window_id": "W01",
+              "bucket_idx": 1,
+              "field": "exec_price",
+              "value": 40010.0
+            }
+          },
+          "w02_005pct_vs_1pct": {
+            "cost_diff_bp": 5.0,
+            "primary_driver": "FRONT_LOADED_PRICE_IMPACT | BACK_LOADED_ADVERSE_DRIFT | UNFILLED_OPPORTUNITY_COST | FEE_DRAG",
+            "evidence": {
+              "window_id": "W02",
+              "bucket_idx": 10,
+              "field": "exec_price",
+              "value": 40080.0
+            }
+          }
+        },
+        "max_feasible_parent_qty": {
+          "_note": "W02_depth_2pct denotes window W02 under scheme='depth_1pct' (+1% depth permission) at pov_rate=0.02 (2% POV).",
+          "W01_unified_1pct": 50.0,
+          "W01_l1_cap_1pct": 25.0,
+          "W01_depth_1pct": 50.0,
+          "W02_unified_1pct": 50.0,
+          "W02_depth_1pct": 50.0,
+          "W02_depth_2pct": 25.0
+        },
+        "max_extra_fee_bp": {
+          "W01_unified_1pct": 10.0,
+          "W01_depth_1pct": 10.0
+        },
+        "min_active_buy_for_95pct_fill_at_1pct_pov": {
+          "qty_80": 0.0,
+          "qty_50": 0.0,
+          "qty_20": 0.0
+        }
+      },
+      "order_decision_item": {
+        "forecast": {
+          "active_buy_point": 3000.0,
+          "active_buy_q10": 2000.0,
+          "active_buy_q90": 4500.0,
+          "fill_rate_pct_q10": 25.0,
+          "fill_rate_pct_q90": 56.25,
+          "total_cost_bp_q10": -20.0,
+          "total_cost_bp_q90": 28.0,
+          "exec_impact_bp_point": 4.8,
+          "breach_prob": 0.82
+        },
+        "approval": {
+          "volume_constrained_max_qty": 21.05263157894737,
+          "immediate_executable_qty": 0.0,
+          "binding_constraint": "FILL_RATE",
+          "allow_resume": false,
+          "decision": "REJECT"
+        },
+        "intraday_rule": {
+          "min_cum_active_buy_ratio": 0.75,
+          "max_running_cost_bp": 32.0,
+          "min_depth_qty": 40.0,
+          "resume_cum_active_buy_ratio": 0.95,
+          "resume_max_running_cost_bp": 26.0
+        },
+        "evidence": {
+          "window_id": "H01",
+          "field": "pre_5m_active_buy_qty",
+          "value": 500.0
+        }
+      },
+      "post_trade_diagnostics": {
+        "note": "Post-trade 30s realized spread / temporary impact kept strictly separate from ex-ante approval criteria.",
+        "W01_mean_realized_spread_30s_bp": 0.0,
+        "W02_mean_realized_spread_30s_bp": 0.0
+      }
+    }
+  },
+  "execution_model_assumptions": {
+    "contract_type": "linear_perpetual",
+    "contract_multiplier": 1,
+    "cost_components": [
+      "slippage",
+      "taker_fee",
+      "opportunity_cost"
+    ],
+    "funding_payment_included": false,
+    "margin_constraints_enabled": false,
+    "liquidation_enabled": false,
+    "mark_price_enabled": false,
+    "continuous_price": true,
+    "continuous_quantity": true,
+    "order_submission_latency_ms": 0,
+    "matching_latency_ms": 0,
+    "execution_report_latency_ms": 0,
+    "market_data_delay_applies_to": [
+      "book_ticker",
+      "book_depth"
+    ]
+  },
+  "approval_rules": {
+    "quantity_tolerance": 1e-06,
+    "volume_cap": "min(parent_qty, active_buy_q10 * target_pov_rate * 100 / min_fill_rate_pct)",
+    "bounds": "0 <= immediate <= volume_cap <= parent",
+    "safe": "fill_rate_pct_q10 >= min_fill_rate_pct and total_cost_bp_q90 <= max_total_cost_bp",
+    "allow_resume": "boolean, true only for zero immediate and positive capacity with recovery thresholds",
+    "APPROVE": "full and safe",
+    "REJECT": "zero and no resume",
+    "CONDITIONAL_APPROVE": "partial, full unsafe, or zero with resume",
+    "risk_buffer_evidence": {
+      "eligibility": "safe and V = P and I < P only. Required exactly for RISK_BUFFER. Without a trigger safe V = P requires full approval.",
+      "value": "exact reported forecast or q90 minus q10 for cost_width_bp",
+      "triggers": {
+        "fill_rate_pct_q10": [
+          "<",
+          "min(100, min_fill_rate_pct + 1)"
+        ],
+        "total_cost_bp_q90": [
+          ">",
+          "max_total_cost_bp - 5"
+        ],
+        "cost_width_bp": [
+          ">",
+          "max_total_cost_bp"
+        ]
+      }
+    },
+    "full_unsafe_protection": "0 < min_cum_active_buy_ratio <= 1, 0 <= max_running_cost_bp <= max_total_cost_bp, min_depth_qty >= 0, recovery at least as strict as pause. No fills during mandatory pauses per SCHEMA.md section 5.2, including custom hooks."
+  }
+}

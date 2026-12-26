@@ -1,0 +1,26 @@
+{
+  "metrics": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "operating_profit",
+    "net_income",
+    "eps",
+    "rd",
+    "sga",
+    "inventory",
+    "receivables",
+    "payables",
+    "cash",
+    "ppe",
+    "assets",
+    "contract_liability",
+    "debt",
+    "cfo",
+    "capex",
+    "da",
+    "sbc",
+    "delta_inventory",
+    "delta_ar"
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Shanghai",
+  "continuous_sessions": [
+    {
+      "name": "morning",
+      "start": "09:30:00.000",
+      "end": "11:30:00.000",
+      "start_ms": 34200000,
+      "end_ms": 41400000
+    },
+    {
+      "name": "afternoon",
+      "start": "13:00:00.000",
+      "end": "14:57:00.000",
+      "start_ms": 46800000,
+      "end_ms": 53820000
+    }
+  ],
+  "exchange_semantics": {
+    "SZ": {
+      "order_stream_type": "SZ_full",
+      "description": "Shenzhen publishes full new-order submissions in orders stream (types '0'=limit, '1'=counterparty-best, 'U'=own-best). Order cancellations are published in trades stream with trade_code=='C' (price==0) and non-zero ask_order_id (sell cancel) or bid_order_id (buy cancel).",
+      "cancel_location": "trades_csv_code_C"
+    },
+    "SH": {
+      "order_stream_type": "SH_residual",
+      "description": "Shanghai publishes residual resting orders ('A'=add) and cancellations ('D'=delete) in orders stream, plus non-order instrument status messages ('S'=status, excluded from order flow). Trades stream contains only executed trades (trade_code is NUL '\\x00' or space).",
+      "cancel_location": "orders_csv_type_D"
+    }
+  },
+  "same_millisecond_rule": "Quotes, orders, and trades originate from separate files without a cross-stream global sequence number. Causal cutoff at decision timestamp T includes only records with ts_ms <= T and never infers artificial cross-file ordering within the same millisecond.",
+  "streams": {
+    "quotes": {
+      "raw_filename": "行情.csv",
+      "fields": {
+        "symbol": {
+          "raw": "匿名标的代码",
+          "type": "string",
+          "example": "s001"
+        },
+        "day_index": {
+          "raw": "匿名交易日序号",
+          "type": "integer",
+          "format": "monotonic_zero_based_index"
+        },
+        "ts_ms": {
+          "raw": "时间",
+          "raw_format": "HHMMSSmmm_int",
+          "canonical_unit": "ms_since_midnight"
+        },
+        "prev_close": {
+          "raw": "前收盘",
+          "raw_scale": 10000,
+          "canonical_unit": "CNY"
+        },
+        "last_price": {
+          "raw": "成交价",
+          "raw_scale": 10000,
+          "canonical_unit": "CNY"
+        },
+        "cum_volume": {
+          "raw": "当日累计成交量",
+          "raw_scale": 1,
+          "canonical_unit": "shares"
+        },
+        "cum_turnover": {
+          "raw": "当日成交额",
+          "raw_scale": 1,
+          "canonical_unit": "CNY"
+        },
+        "bid_prices": {
+          "raw": "申买价1..申买价10",
+          "raw_scale": 10000,
+          "canonical_unit": "CNY[10]"
+        },
+        "ask_prices": {
+          "raw": "申卖价1..申卖价10",
+          "raw_scale": 10000,
+          "canonical_unit": "CNY[10]"
+        },
+        "bid_sizes": {
+          "raw": "申买量1..申买量10",
+          "raw_scale": 1,
+          "canonical_unit": "shares[10]"
+        },
+        "ask_sizes": {
+          "raw": "申卖量1..申卖量10",
+          "raw_scale": 1,
+          "canonical_unit": "shares[10]"
+        }
+      }
+    },
+    "orders": {
+      "raw_filename": "逐笔委托.csv",
+      "fields": {
+        "ts_ms": {
+          "raw": "时间",
+          "raw_format": "HHMMSSmmm_int",
+          "canonical_unit": "ms_since_midnight"
+        },
+        "order_id": {
+          "raw": "交易所委托号",
+          "type": "int"
+        },
+        "order_type": {
+          "raw": "委托类型",
+          "SZ_values": {
+            "0": "limit",
+            "1": "opp_best",
+            "U": "own_best"
+          },
+          "SH_values": {
+            "A": "add_residual",
+            "D": "cancel",
+            "S": "status_excluded"
+          }
+        },
+        "side": {
+          "raw": "委托代码",
+          "values": {
+            "B": "buy",
+            "S": "sell"
+          }
+        },
+        "price": {
+          "raw": "委托价格",
+          "raw_scale": 10000,
+          "canonical_unit": "CNY"
+        },
+        "qty": {
+          "raw": "委托数量",
+          "raw_scale": 1,
+          "canonical_unit": "shares"
+        }
+      }
+    },
+    "trades": {
+      "raw_filename": "逐笔成交.csv",
+      "fields": {
+        "ts_ms": {
+          "raw": "时间",
+          "raw_format": "HHMMSSmmm_int",
+          "canonical_unit": "ms_since_midnight"
+        },
+        "trade_id": {
+          "raw": "成交编号",
+          "type": "int"
+        },
+        "trade_code": {
+          "raw": "成交代码",
+          "SZ_values": {
+            "0": "trade",
+            "C": "cancel_excluded_from_volume"
+          },
+          "SH_values": {
+            "\\x00_or_space": "trade"
+          }
+        },
+        "aggressor_side": {
+          "raw": "BS标志",
+          "values": {
+            "B": "buy_initiated",
+            "S": "sell_initiated",
+            "N": "auction_or_neutral"
+          }
+        },
+        "price": {
+          "raw": "成交价格",
+          "raw_scale": 10000,
+          "canonical_unit": "CNY"
+        },
+        "qty": {
+          "raw": "成交数量",
+          "raw_scale": 1,
+          "canonical_unit": "shares"
+        },
+        "ask_order_id": {
+          "raw": "叫卖序号",
+          "type": "int"
+        },
+        "bid_order_id": {
+          "raw": "叫买序号",
+          "type": "int"
+        }
+      }
+    }
+  },
+  "canonical_gz_formats": {
+    "encoding": "gzip-compressed UTF-8 JSON (.gz)",
+    "execution_task_bundle": {
+      "applicable_tasks": [
+        "05-exec-cn-hf-adaptive-order-execution"
+      ],
+      "top_level_keys": [
+        "task_bundle",
+        "schema_version",
+        "slice_id",
+        "symbol",
+        "day_index",
+        "exchange",
+        "is_st",
+        "order_semantics",
+        "prev_close",
+        "rules",
+        "train_full_day_volume",
+        "quotes",
+        "orders",
+        "cancels",
+        "trades"
+      ],
+      "window_slice_scope": "Trimmed to [start_ms - 15000, end_ms] for the deterministic daily parent execution window; train_full_day_volume provides full-day share volume on train split (null on validation split) for historical prior liquidity estimation.",
+      "tuple_layouts": {
+        "quotes[i]": "[ts_ms, bid_prices_10, ask_prices_10, bid_sizes_10, ask_sizes_10, cum_volume_shares, cum_turnover_cny]",
+        "orders[i]": "[ts_ms, order_id, side ('B'|'S'), price_cny, qty_shares, order_type]",
+        "cancels[i]": "[ts_ms, ref_id, side ('B'|'S'), price_cny (0.0 on SZ trade_code=='C'), qty_shares]",
+        "trades[i]": "[ts_ms, trade_id, aggressor_side ('B'|'S'|'N'), price_cny, qty_shares, ask_order_id, bid_order_id]"
+      }
+    }
+  }
+}

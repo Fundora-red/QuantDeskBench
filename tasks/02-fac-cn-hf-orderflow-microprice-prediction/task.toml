@@ -1,0 +1,42 @@
+schema_version = "1.4"
+artifacts = ["/app/submission"]
+
+[task]
+name = "quantdeskbench/02-fac-cn-hf-orderflow-microprice-prediction"
+version = "1.4.0"
+description = "Six-Second Microprice Return Prediction · A 股订单流与未来 6 秒微观价格收益率预测"
+
+[metadata]
+title = "Six-Second Microprice Return Prediction"
+evaluation_access = "bring-your-own-data"
+domain = "finance"
+asset_class = "stock"
+direction = "level2"
+task_id = "orderflow-microprice-prediction"
+version = "1.4.0"
+package = "package-2"
+main_module = "2.1"
+auxiliary_modules = ["2.4", "4.2"]
+cross_tags = ["research", "level2", "orderflow", "microprice", "causal-prediction", "out-of-sample"]
+data_included = false
+
+[agent]
+# Harbor agent timeout defaults to None. No turn or wall-clock cap.
+
+[environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+gpus = 0
+
+[verifier]
+user = "root"
+environment_mode = "separate"
+timeout_sec = 14400
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096

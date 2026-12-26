@@ -1,0 +1,32 @@
+{
+  "task_id": "04-port-us-lf-us-minimum-variance-portfolio",
+  "task_version": "0.1.0",
+  "mode": "long_only",
+  "anonymization_level": "B2",
+  "constraints": {
+    "mode": "long_only",
+    "max_abs_weight": 0.02,
+    "gross_exposure_target": 1.0,
+    "net_exposure_min": 1.0,
+    "net_exposure_max": 1.0,
+    "min_adv20_usd": 5000000.0,
+    "tc_bps_one_way": 5.0,
+    "short_borrow_bps_annual": 0.0,
+    "max_annual_turnover_one_way": 12.0,
+    "weight_sum_tol": 0.0001,
+    "bound_tol": 1e-05,
+    "net_tol": 0.0001,
+    "adv_window": 20
+  },
+  "submission_contract": {
+    "dir": "/app/submission",
+    "required_files": ["cov_estimator.py", "portfolio_builder.py"],
+    "allowed_extensions": [".py", ".json", ".txt", ".md"],
+    "max_files": 64,
+    "max_total_bytes": 10485760,
+    "classes": {
+      "cov_estimator.py": "CovarianceEstimator",
+      "portfolio_builder.py": "PortfolioBuilder"
+    }
+  }
+}

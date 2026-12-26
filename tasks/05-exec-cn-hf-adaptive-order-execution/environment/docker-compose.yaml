@@ -1,0 +1,53 @@
+services:
+  main:
+    network_mode: none
+    depends_on:
+      validator:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public"
+        target: /data/input_files
+        read_only: true
+        bind:
+          create_host_path: false
+      - validation:/run/validation:ro
+  validator:
+    build:
+      context: ../tests
+    network_mode: none
+    volumes:
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/train"
+        target: /sandbox/public_train
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/validation"
+        target: /sandbox/public_validation
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${QDB_DATA_DIR:-../data}/public/validation_context.json"
+        target: /validation_context.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - validation:/run/validation
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -f /state/queries.sqlite ]; then
+          python /tests/validation_service.py --initialize
+        fi
+        exec python /tests/validation_service.py
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/validation/ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+volumes:
+  validation: {}
