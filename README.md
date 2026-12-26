@@ -19,6 +19,8 @@
   &nbsp;·&nbsp;
   <a href="./tasks/README.md"><strong>Public Harbor Tasks</strong></a>
   &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/Fundora-red/QuantDeskBench"><strong>Hugging Face</strong></a>
+  &nbsp;·&nbsp;
   <a href="#leaderboard">Leaderboard</a>
   &nbsp;·&nbsp;
   <a href="#coverage">Coverage</a>

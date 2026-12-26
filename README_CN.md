@@ -19,6 +19,8 @@
   &nbsp;·&nbsp;
   <a href="./tasks/README.md"><strong>公开 Harbor 任务</strong></a>
   &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/Fundora-red/QuantDeskBench"><strong>Hugging Face</strong></a>
+  &nbsp;·&nbsp;
   <a href="#评测榜单">评测榜单</a>
   &nbsp;·&nbsp;
   <a href="#覆盖范围">覆盖范围</a>
