@@ -24,14 +24,18 @@ jobs:
       - name: Verify repository integrity
         run: python -B verify.py
 
-      - name: Inject Hugging Face Dataset Card metadata
+      - name: Prepare README.md for Hugging Face Dataset Card
         run: |
-          {
-            cat .github/hf-card-header.yaml
-            printf '\n'
-            cat README.md
-          } > README.hf.tmp
-          mv README.hf.tmp README.md
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          header = Path(".github/hf-card-header.yaml").read_text(encoding="utf-8")
+          readme = Path("README.md").read_text(encoding="utf-8")
+          base = "https://huggingface.co/datasets/Fundora-red/QuantDeskBench/blob/main/"
+          readme = re.sub(r'href="\./([^"]+)"', rf'href="{base}\1"', readme)
+          Path("README.md").write_text(f"{header}\n{readme}", encoding="utf-8")
+          PY
 
       - name: Sync to Hugging Face Dataset
         uses: huggingface/hub-sync@v0.4.0
