@@ -1,0 +1,43 @@
+name: Sync to Hugging Face Hub
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify repository integrity
+        run: python -B verify.py
+
+      - name: Inject Hugging Face Dataset Card metadata
+        run: |
+          {
+            cat .github/hf-card-header.yaml
+            printf '\n'
+            cat README.md
+          } > README.hf.tmp
+          mv README.hf.tmp README.md
+
+      - name: Sync to Hugging Face Dataset
+        uses: huggingface/hub-sync@v0.4.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: Fundora-red/QuantDeskBench
+          repo_type: dataset
+          trusted_publishing: true
+          delete_removed: true

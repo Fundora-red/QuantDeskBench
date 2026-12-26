@@ -1,0 +1,22 @@
+---
+pretty_name: QuantDeskBench
+license: mit
+language:
+  - en
+  - zh
+viewer: false
+size_categories:
+  - n<1K
+task_categories:
+  - tabular-regression
+  - reinforcement-learning
+tags:
+  - benchmark
+  - quantitative-finance
+  - finance
+  - trading
+  - time-series
+  - llm-agents
+  - agent-evaluation
+  - harbor
+---
