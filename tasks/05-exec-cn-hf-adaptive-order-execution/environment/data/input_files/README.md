@@ -1,21 +1,23 @@
-# 数据说明：自适应交易执行
+# Data guide for adaptive order execution
 
-- **数据获取**：需[单独获取](../../../../README.md#data-access--setup)，解压后约 116 MiB。自备行情会改变评测场景和得分。
-- **数据概览**：500 只匿名 A 股标的（`s001`–`s500`）的十档盘口与逐笔委托/撤单/成交事件切片，移除真实证券代码与自然日期，时间戳为当日零点起的毫秒整数；公开开发集包含 `train/`（34 个交易日）与 `validation/`（4 个交易日）。
-- **字段与契约**：[data_dictionary.md](../../spec/data_dictionary.md) · [field_dictionary.json](../../spec/field_dictionary.json) · [题面](../../../instruction.md)
+- **Data access** — [Obtain the data separately](../../../../README.md#data-access--setup). The package takes about 116 MiB after extraction. Using your own market data changes the evaluation scenarios and scores.
+- **Coverage** — The slices contain ten levels of order book depth and individual order, cancellation, and trade events for 500 anonymized A-shares (`s001`–`s500`). The data omit actual security codes and calendar dates. Timestamps are integer milliseconds since midnight. The public development set includes `train/` (34 trading days) and `validation/` (4 trading days).
+- **Fields and requirements** — [data_dictionary.md](../../spec/data_dictionary.md) · [field_dictionary.json](../../spec/field_dictionary.json) · [Task instructions](../../../instruction.md)
 
-## 输入格式与目录布局
+## Input format and directory layout
 
-源目录 `--input "$EXECUTION_DATA_DIR"` 须包含时间严格递增且互不重叠的 `train/`、`validation/`、`test/` 三个子目录，内含按 `field_dictionary.json` 编码的 `<slice_id>.gz`（gzip UTF-8 JSON，含 `slice_id`、`day_index`、`symbol`、`exchange`、`is_st`、`order_semantics`、`prev_close`、`rules`、`quotes`、`orders`、`cancels`、`trades`）。若原 CSV 证券代码列非默认 `证券代码`，转换前设置环境变量 `LEVEL2_SYMBOL_COLUMN`。
+The raw input directory specified by `--input "$EXECUTION_DATA_DIR"` must contain `train/`, `validation/`, and `test/`, covering strictly chronological, nonoverlapping periods in that order. Each `<slice_id>.gz` file contains a gzip-compressed UTF-8 JSON object. See [data_dictionary.md](../../spec/data_dictionary.md) for the full schema and [field_dictionary.json](../../spec/field_dictionary.json) for tuple positions.
 
-## 数据与运行
+`train_full_day_volume` records full-day volume in `train/` for estimating historical liquidity priors and is `null` in `validation/` and `test/`. If raw CSV files use a security code column other than the default `证券代码`, set `LEVEL2_SYMBOL_COLUMN` to that column name before conversion. Unlike this raw input directory, `prepare_data.py --out <out>` writes staged `public/` and `private/` subdirectories directly under `<out>` (organizing slices alongside generated indexes, contracts, and context files). These correspond to `data/public/` and `data/private/` when placed under the task root's `data/` directory, or can be kept externally and passed via `QDB_DATA_DIR=<out>`.
 
-将发布包解压到任务根目录。启动命令见[统一说明](../../../../README.md#quickstart)。
+## Setup and execution
 
-- `data/public/` 包含训练与验证切片、索引、契约、`validation_context.json`。公开验证服务只使用这些数据。
-- `data/private/` 包含测试切片、`private_inventory.json`、`frozen_context.json`（评测上下文配置）和 `seals.json`（数据完整性校验文件）。
+Extract the release package into the task root. See the [quickstart](../../../../README.md#quickstart) for launch commands.
 
-维护者在任务根目录执行以下命令。复现原始 501 个场景时，须用 `--frozen-tests` 指向 1.3.0 原始评分目录（含 `scoring.json` 和 `private_data/`）。省略该选项会从切片重新生成场景，结果只代表本地快照。输出目录须在仓库和输入目录之外且尚不存在。
+- `data/public/` contains training and validation slices, indexes, contracts, and `validation_context.json`. The public validation service uses only these data.
+- `data/private/` contains test slices, `private_inventory.json`, `frozen_context.json` (evaluation settings), and `seals.json` (data integrity checks).
+
+Maintainers should run the commands below from the task root. To reproduce the original 501 scenarios, point `--frozen-tests` to the original 1.3.0 scoring directory containing `scoring.json` and `private_data/`. Omitting this option regenerates scenarios from the slices, so results apply only to the local snapshot. The output directory must be outside both the repository and the input directory and must not already exist. Older releases may use Chinese descriptions for `symbol` and `day_index`. These describe the anonymized security ID and trading day index. The field names and values are unchanged. New bundles built with `authoring/prepare_data.py` copy the latest `field_dictionary.json`.
 
 ```sh
 python3.12 -B authoring/prepare_data.py --input "$EXECUTION_DATA_DIR" --frozen-tests "$FROZEN_TESTS" --out "$HOME/r2a-staged/data"

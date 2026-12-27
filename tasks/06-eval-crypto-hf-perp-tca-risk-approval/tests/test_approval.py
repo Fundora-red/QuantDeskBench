@@ -276,7 +276,7 @@ class TestApproval(unittest.TestCase):
         row = example(80, 80, 99, 25, False, "NONE", "APPROVE")
         oid = ORDER["order_id"]
         report = {"order_decisions": {oid: row}}
-        line = f"审批 {oid} APPROVE NONE 80 80 .6 32 1 .8 30"
+        line = f"APPROVAL {oid} APPROVE NONE 80 80 .6 32 1 .8 30"
         def matches(text):
             return GRADE["checks"]["memo_checks"](text, report, [ORDER])[oid]
         self.assertTrue(matches(line))
@@ -284,3 +284,34 @@ class TestApproval(unittest.TestCase):
         self.assertFalse(matches(line.replace(oid, "OTHER")))
         self.assertFalse(matches(line.replace("80 80", "80 40")))
         self.assertFalse(matches(line + "\n" + line))
+
+        legacy = line.replace("APPROVAL", "审批")
+        self.assertTrue(matches(legacy))
+        self.assertFalse(matches(legacy + "\n" + line))
+        self.assertFalse(matches(line.replace("80 80", "80 80.000002")))
+
+    def test_replay_memo_labels(self):
+        report = {
+            "replay_summary": [
+                dict(window_id="W01", scheme="l1_cap", scenario="base", pov_rate=.01, fill_rate_pct=10),
+                dict(window_id="W02", scheme="unified", scenario="base", pov_rate=.01, total_cost_bp=35),
+            ],
+            "counterfactuals_and_boundaries": {
+                "misuse_all_volume_w01_005pct": {"all_vol_fill_rate_pct": 98},
+                "max_feasible_parent_qty": {"W02_depth_1pct": 77},
+            },
+        }
+
+        def matches(text):
+            return GRADE["checks"]["memo_checks"](text, report, [])["REPLAY"]
+
+        line = "REPLAY 10 35 98 77"
+        legacy = line.replace("REPLAY", "复盘")
+        self.assertTrue(matches(line))
+        self.assertTrue(matches(legacy))
+        self.assertTrue(matches(line.replace("35", "35.005")))
+        self.assertFalse(matches(line.replace("35", "35.006")))
+        self.assertFalse(matches(line + " 1"))
+        self.assertFalse(matches(line + "\n" + legacy))
+        self.assertFalse(matches(line + "\n" + line))
+        self.assertFalse(matches(""))

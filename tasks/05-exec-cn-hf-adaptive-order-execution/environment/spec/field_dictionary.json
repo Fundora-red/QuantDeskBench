@@ -35,12 +35,12 @@
       "raw_filename": "行情.csv",
       "fields": {
         "symbol": {
-          "raw": "匿名标的代码",
+          "raw": "anonymized security identifier",
           "type": "string",
           "example": "s001"
         },
         "day_index": {
-          "raw": "匿名交易日序号",
+          "raw": "anonymized trading day index",
           "type": "integer",
           "format": "monotonic_zero_based_index"
         },

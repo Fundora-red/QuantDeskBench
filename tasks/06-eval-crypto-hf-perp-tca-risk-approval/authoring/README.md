@@ -1,40 +1,42 @@
-# 永续合约大额买单执行成本与事前风控审批 · 设计说明
+# Design notes on execution costs and pre-trade risk approval for large perpetual futures buy orders
 
-## 题目设计
+## Task design
 
-使用 Python 3.12 标准库复盘 `PERP-X` 大额买单，预测执行成本，并从 6 种审批结果中选择一种。默认要求完成率至少为 95%，总成本不超过 35 个基点。实际阈值以工单或全局配置为准。
+Use only the Python 3.12 standard library to replay large `PERP-X` buy orders, forecast execution costs, and issue pre-trade approvals. The six cases in the approval table map to three decision labels (`APPROVE`, `CONDITIONAL_APPROVE`, or `REJECT`). Report the applicable binding constraint (one of six reason codes) separately. The default limits are a minimum fill rate of 95% and a maximum total cost of 35 basis points. Apply the limits specified in the work order or global configuration.
 
-执行期间按时间窗口回放，强制暂停时禁止成交。模型以卖一价为基准，按累计深度线性估算冲击，不计杠杆、强平和资金费用。
+Replay execution one time bucket at a time. No fills are allowed during a mandatory pause. Both `unified` and `l1_cap` execute at the best ask price, with `l1_cap` additionally capped by the best ask size. Only `depth_1pct` adds linear price impact relative to the best ask as a function of the fraction of cumulative ask depth consumed. All schemes exclude leverage, forced liquidation, and funding fees.
 
-## 评分
+## Scoring
 
-| 项目 | 权重 |
+| Component | Weight |
 |---|---:|
-| S1 历史成交复盘与核对 | 4% |
-| S2 容量测算、反事实分析和压力测试 | 8% |
-| S3 执行前预测 | 50% |
-| S4A 事前审批 | 25% |
-| S4B 执行期间的风险控制 | 10% |
-| S5 报告与流水的一致性 | 3% |
+| S1 Historical execution replay and reconciliation | 4% |
+| S2 Capacity estimates, counterfactual analysis, and stress tests | 8% |
+| S3 Pre-trade forecasts | 50% |
+| S4A Pre-trade risk approval | 25% |
+| S4B Risk controls during execution | 10% |
+| S5 Consistency between the report and the execution log | 3% |
 
-[评分器](../tests/grade.py) 将 S1、S2、S5 的加权平均分记为 `G`。若 `G < 0.70`，S3、S4A、S4B 的得分均乘以 `G / 0.70`。这三项先按日汇总，再结合跨日均值与下四分位数评价稳定性。
+The [grader](../tests/grade.py) computes `G` as the weighted mean of S1, S2, and S5. If `G < 0.70`, it multiplies each of S3, S4A, and S4B by `G / 0.70`. For these three components, the grader first aggregates results by day, then combines the mean and lower quartile across days to assess stability.
 
-## 解题思路
+## Reference approach
 
-[参考解](../solution/reference_engine.py) 分三步处理订单。
+The [reference solution](../solution/reference_engine.py) processes orders in three steps.
 
-1. **复盘**。使用严格早于 `bucket_end_ms - delay_ms` 的最新有效报价和深度，核算滑点、吃单手续费和未成交部分的机会成本。通过网格搜索估计最大可行母单、额外费率余量和主动买量门槛。
-2. **审批**。仅使用 `start_ms` 之前的行情和跨市场开盘时段信息，估计主动买量、完成率分位数、执行冲击和违约概率。分别给出容量上限与立即可执行数量。
-3. **执行**。`decide_intraday_bucket` 根据成交进度和剩余成本预算调整参与率，遵守强制暂停规则。
+1. **Replay.** Use the latest valid quote and depth snapshot strictly before `bucket_end_ms - delay_ms` to calculate slippage, taker fees, and the opportunity cost of the unfilled quantity. Search the quantity grid for the largest feasible parent order, estimate the maximum additional fee rate, and calculate the minimum active buy volume.
+2. **Approval.** Use only market data from before `start_ms` and cross-market opening hours to estimate active buy volume, fill rate quantiles, execution impact, and the probability of breaching the limits. Report the capacity limit and the quantity available for immediate execution separately.
+3. **Execution.** `decide_intraday_bucket` adjusts the participation rate based on fill progress and the remaining cost budget. It enforces mandatory pauses.
 
-## 数据分布
+## Data distribution
 
-行情从 `D01 00:00:00.000` 起算，保留 UTC 日内时段和原始价格、数量精度。每段 20 分钟行情包含聚合成交、一档报价和累计深度 3 个压缩包。
+The market data clock starts at `D01 00:00:00.000` and preserves the UTC time of day and the original precision of prices and quantities. Each 20-minute window has 3 archives covering aggregated trades, top-of-book quotes, and cumulative depth.
 
-| 数据 | 内容 | 压缩包数量 |
+| Location | Contents | Archives |
 |---|---|---:|
-| `data/public/` 顶层 | 2 段历史行情和 3 张开发工单的执行前行情 | 15 |
-| `data/public/dev_post/` | 3 张开发工单的执行后行情，仅供本地验证 | 9 |
-| `data/private/blind_data/` | 20 张测试订单共用 15 组行情，每组含执行前后各 3 个压缩包 | 90 |
+| Top level of `data/public/` | 2 historical windows and pre-trade data for 3 development work orders | 15 |
+| `data/public/dev_post/` | Execution-window data for retrospective validation (`dev_post/`) of 3 development work orders, for local validation only and excluded from pre-trade forecasts | 9 |
+| `data/private/blind_data/` | 20 test orders share 15 market data sets, each with 3 pre-trade archives and 3 execution-window archives for scoring | 90 |
 
-全部数据随仓提供。作答环境只挂载 `data/public/`。评分器从 `data/private/` 读取 `blind_orders_config.json` 和压力测试配置，按评测阶段传入相应输入。
+The repository includes all data. The agent environment mounts only `data/public/`. The grader reads `blind_orders_config.json` and the stress test configuration from `data/private/` and supplies the relevant inputs at each evaluation stage.
+
+**Runtime configuration note:** `instruction.md` retains the original task's overall timeouts (3 hours for development and 600 seconds for scoring) and per-stage limits, whereas the current Harbor `task.toml` sets container timeouts to 7200 seconds for the agent and 1800 seconds for the verifier (each with 2 CPUs and 4096 MiB of memory).

@@ -4,7 +4,7 @@ artifacts = ["/app/submission"]
 [task]
 name = "quantdeskbench/01-data-us-lf-semiconductor-pit-data-governance"
 version = "1.0.0"
-description = "Semiconductor XBRL & PIT Data Governance · 半导体财报 XBRL 治理、时点重建与经营预测"
+description = "Normalize semiconductor XBRL filings, reconstruct point-in-time financials, and forecast next-quarter revenue quantiles."
 keywords = ["finance", "quantitative-research", "xbrl", "point-in-time", "semiconductor", "forecasting"]
 
 [metadata]

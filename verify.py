@@ -83,7 +83,7 @@ def catalog(paths):
                 description=spec["task"]["description"],
                 version=spec["task"]["version"],
                 domain=meta["domain"],
-                language="zh-CN",
+                language="en",
                 prompt_variant="standard",
                 harbor_schema_version=spec["schema_version"],
                 verifier_environment_mode=spec["verifier"]["environment_mode"],
@@ -163,27 +163,27 @@ def check_leaderboard(manifest):
         require(round(total / count, 4) == overall["means"][model], model)
     records = {r["task"]: r["scores"] for r in results["task_results"]}
     require(set(records) == {t["folder"] for t in manifest["tasks"]}, "Task scores")
-    for name in ("README.md", "README_CN.md"):
-        lines = (ROOT / name).read_text().replace("**", "").splitlines()
-        rows = [
-            [v.strip() for v in line.strip("|").split("|")]
-            for line in lines
-            if line.startswith("| ")
-        ]
-        headers = [i for i, row in enumerate(rows) if row[-len(models):] == models]
-        require(len(headers) == 2, (name, "Leaderboard columns"))
-        for offset, item in enumerate([*stages, overall], start=2):
-            row = rows[headers[0] + offset]
-            expected = [str(item["count"]), *[f"{item['means'][m]:.4f}" for m in models]]
-            require(row[2:] == expected, (name, row))
-        for offset, task in enumerate(manifest["tasks"], start=2):
-            row = rows[headers[1] + offset]
-            folder = task["folder"]
-            require(
-                f"(tasks/{folder}/instruction.md)" in row[0]
-                and row[1:] == [f"{records[folder][m]:.4f}" for m in models],
-                (name, row),
-            )
+    name = "README.md"
+    lines = (ROOT / name).read_text().replace("**", "").splitlines()
+    rows = [
+        [v.strip() for v in line.strip("|").split("|")]
+        for line in lines
+        if line.startswith("| ")
+    ]
+    headers = [i for i, row in enumerate(rows) if row[-len(models):] == models]
+    require(len(headers) == 2, (name, "Leaderboard columns"))
+    for offset, item in enumerate([*stages, overall], start=2):
+        row = rows[headers[0] + offset]
+        expected = [str(item["count"]), *[f"{item['means'][m]:.4f}" for m in models]]
+        require(row[2:] == expected, (name, row))
+    for offset, task in enumerate(manifest["tasks"], start=2):
+        row = rows[headers[1] + offset]
+        folder = task["folder"]
+        require(
+            f"(tasks/{folder}/instruction.md)" in row[0]
+            and row[1:] == [f"{records[folder][m]:.4f}" for m in models],
+            (name, row),
+        )
 
 
 def verify():

@@ -1,16 +1,16 @@
-# 数据说明：A 股订单流与未来 6 秒微观价格收益率预测
+# Data guide for predicting 6-second microprice returns from A-share order flow
 
-- **数据获取**：需[单独获取](../../../../README.md#data-access--setup)，解压后约 1.41 GiB。请使用与任务版本 `1.4.0` 匹配的行情和评分配置。
-- **数据概览**：深市 A 股盘口与逐笔订单流标准化证券日 JSON，采用匿名证券编号、交易日编号与日内毫秒时间；公开数据含 `train/`（14 个交易日 × 25 只股票）与 `validation/`（同一批股票，随后 4 个交易日，剔除 1 个无有效标签的股票交易日后共 99 个文件），观测字段包含 `ts_ms`、`session_end_ms`、`book`、`quote_age_ms`、`events`。
-- **字段与契约**：[scoring.json](scoring.json) · [题面](../../../instruction.md)
+- **Data access** — [Obtain the data separately](../../../../README.md#data-access--setup). The package takes about 1.41 GiB after extraction. Use market data and a scoring configuration that match task version `1.4.0`.
+- **Coverage** — Each standardized JSON file contains order book snapshots and tick-by-tick order flow for one Shenzhen A-share security-day. Files use anonymized security and trading day IDs and timestamps in milliseconds since midnight. The public data includes `train/` (14 trading days × 25 stocks) and `validation/` (the same stocks over the next 4 trading days). After excluding 1 security-day with no valid labels, the validation set contains 99 files. Observation fields include `ts_ms`, `session_end_ms`, `book`, `quote_age_ms`, and `events`.
+- **Fields and requirements** — [scoring.json](scoring.json) · [Task instructions](../../../instruction.md)
 
-## 数据布局与本地工具
+## Data layout and local tools
 
-将发布包解压到任务根目录后，应包含以下目录和文件（建议使用原生 Linux amd64 或 arm64 容器，避免跨架构模拟导致沙箱预检失败）：
+Extract the release package into the task root and check the contents below. We recommend running a Linux container on native amd64 or arm64 hardware. Cross-architecture emulation can cause sandbox preflight checks to fail.
 
-- `data/public/` 包含 `train/`、`validation/` 和 `scoring.json`。
-- `data/private/` 包含 `test/`、`inventory.json` 和 `calibration.json`。
+- `data/public/` contains `train/`, `validation/`, and `scoring.json`.
+- `data/private/` contains `test/`, `inventory.json`, and `calibration.json`.
 
-维护者可以在任务根目录运行 `python3.12 -B authoring/assemble.py /path/to/release` 校验并准备旧版快照。无需行情数据的合成工程测试命令为 `python3.12 -B authoring/test_engineering.py`。容器运行命令见[统一说明](../../../../README.md#quickstart)。
+From the task root, maintainers can run `python3.12 -B authoring/assemble.py /path/to/release` to verify and prepare a legacy snapshot. Run `python3.12 -B authoring/test_engineering.py` for synthetic engineering tests that require no market data. See the [quickstart](../../../../README.md#quickstart) for container commands.
 
-从原始 CSV 转换时，SDK 默认使用 `证券代码` 列。源文件使用其他列名时，请设置 `LEVEL2_SYMBOL_COLUMN`，例如 `LEVEL2_SYMBOL_COLUMN=万得代码`。
+When converting raw CSV files, the SDK reads the `证券代码` (security code) column by default. If the source uses a different header, set `LEVEL2_SYMBOL_COLUMN` to that header. For example, use `LEVEL2_SYMBOL_COLUMN=万得代码` for the Wind code column.

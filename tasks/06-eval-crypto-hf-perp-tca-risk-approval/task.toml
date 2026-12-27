@@ -4,7 +4,7 @@ artifacts = ["/app/submission"]
 [task]
 name = "quantdeskbench/06-eval-crypto-hf-perp-tca-risk-approval"
 version = "1.0.0"
-description = "Perpetual Futures TCA & Risk Approval · 永续合约大额买单执行成本与事前风控审批"
+description = "Analyze transaction costs and make pre-trade risk decisions for large perpetual futures buy orders."
 keywords = ["finance", "quantitative-research", "crypto-perpetual", "tca", "risk-approval"]
 
 [metadata]

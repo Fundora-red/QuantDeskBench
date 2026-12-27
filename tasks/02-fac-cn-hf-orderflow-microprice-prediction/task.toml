@@ -4,7 +4,7 @@ artifacts = ["/app/submission"]
 [task]
 name = "quantdeskbench/02-fac-cn-hf-orderflow-microprice-prediction"
 version = "1.4.0"
-description = "Six-Second Microprice Return Prediction · A 股订单流与未来 6 秒微观价格收益率预测"
+description = "Predict six-second microprice returns from A-share order flow."
 
 [metadata]
 title = "Six-Second Microprice Return Prediction"

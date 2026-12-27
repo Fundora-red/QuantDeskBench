@@ -1,30 +1,44 @@
-# 自适应交易执行官方参考解研究说明
+# Adaptive order execution research notes for the official reference solution
 
-## 1. 经济批量与进度走廊设计
+## Current implementation
 
-标准 60 秒 TWAP 在每个整分钟槽位起点下达等量保护限价单，未考虑 A 股单笔有成交子委托 `1.50 CNY` 最低佣金（对应约 `10,000 CNY` 盈亏平衡名义金额）与盘口深度的时变特征。本参考解采用对称前倾等速进度锚（`+30 s` 前倾以对齐 TWAP 槽位节奏），在常规窗口内设置对称进度走廊（`[anchor - 0.15, anchor + 0.18]`），将小额碎单归并至经济批量附近执行，同时按对手盘十档有效深度与一档挂单量动态限制单步主动吃单规模，避免吃穿深档引发凸滑点与暂态冲击池累积。
+The supplied [model.py](model.py) differs from the original design documented below and submits immediate-or-cancel (`IOC`) orders only across both phases:
 
-## 2. 因果微观结构漂移模型
+- **Regular phase:** Uses a `+20 s` schedule lead and a symmetric progress band of `±0.075` around the anchor, bounded by `0` and `0.98`. The regular phase estimates an economic order size using the smaller of CNY 9,500 and 9% of target shares times the current midprice. Actual child orders can exceed that amount. Its timing score combines the smoothed 6-feature drift forecast (signed by order side and clipped to `±15 bps`), spread narrowing relative to a rolling exponential moving average (EMA), and estimated temporary impact.
+- **Final 90 seconds:** Handled separately (`endgame_ms = 90000`) by an `IOC`-only completion sweep that scales order sizes and limit collars as the deadline approaches.
+- **Unused artifact fields:** Although `train.py` writes `anchor_lead_ms` (`30000`), `econ_break_even_cny` (`9200.0`), and `min_passive_spread_bps` to `weights.json`, `model.py` uses none of those three fields in its order-placement logic. Passive `DAY` orders in Section 3 belong to the original design only.
 
-`train.py` 仅使用 Python 标准库，严格在公开有效训练日上按交易所（`SZ` 与 `SH`）分别拟合 `6` 特征 L2 正则化岭回归模型，预测未来 `20s–80s` 中间价相对当前中间价的平均漂移（bps）：
+## Original design
 
-1. 微价格相对中间价偏离（bps）
-2. 一档盘口不平衡（`obi_l1`）
-3. 前三档盘口不平衡（`obi_l1_3`）
-4. 深档 L2–5 盘口不平衡（`obi_l2_5`）
-5. 近 10 秒主动成交流不平衡（`tfi_10s`）
-6. 近 10 秒净委买/委卖减去撤单不平衡（`ofi_10s`）
+### 1. Cost-efficient order sizing and execution schedule
 
-线上推理时，将预测漂移乘以母单方向符号，与滚动点差收窄优势及价格相对慢速 EMA 偏离线性组合为综合择时信号 `alpha_bps`，买卖双侧完全共享同一套参数，确保双侧执行改善均衡。
+The standard 60-second time-weighted average price (TWAP) benchmark targets equal quantities in 60-second slots. It checks whether an order is due at each slot start and every 10 seconds in the final minute, subject to outstanding commitments and trading limits. It ignores changes in order book depth and the A-share minimum commission of `1.50 CNY` per child order with any fill. At CNY 10,000 in executed notional, the 1.5 bps commission equals the CNY 1.50 minimum.
 
-## 3. 低撤单率保守被动挂单与合规风控
+The proposed strategy used the same constant-rate schedule for buys and sells, shifting the target fill fraction (the anchor) forward by `+30 s` to align with TWAP slots. During the regular execution window, both sides used the same progress band, `[anchor - 0.15, anchor + 0.18]`. The proposed strategy batched small orders near the minimum-commission threshold and capped each step's aggressive order size using available depth across the ten opposite-side levels and the quantity at the best opposite quote, limiting immediate slippage and the buildup of temporary impact from sweeping deeper levels.
 
-在非尾盘、点差达到验证集中位门槛、短期漂移与价格偏向有利等待、且近期对手方主动成交量足以覆盖保守 FIFO 先序队列时，提交单笔 `DAY` 被动挂单（多档宽点差时可改善一跳）。挂出后保护队列位置，仅在进入尾盘、盘口大幅远离或进度显著落后时撤单，且撤单当步不新发单，以将常规时段零成交被动撤单率控制在远低于 `65%` 的水平并保持 `0` 违规拒单。
+### 2. Causal microstructure model for midprice drift
 
-## 4. 可复现性
+Using only the Python standard library, `train.py` fits a separate ridge regression for each exchange (`SZ` and `SH`) using `6` features and L2 regularization. It trains only on valid days in the public training set. The training target is the mean change in midprice relative to the current midprice across the available valid quotes at 20, 40, 60, and 80 seconds ahead (requiring at least two horizons), expressed in basis points (bps) and clipped to `±60 bps`.
+
+1. Microprice deviation from the midprice (bps)
+2. Order book imbalance at the best bid and ask (`obi_l1`)
+3. Order book imbalance across the top three levels (`obi_l1_3`)
+4. Order book imbalance across levels L2–5 (`obi_l2_5`)
+5. Aggressive trade flow imbalance over the past 10 seconds (`tfi_10s`)
+6. Buy–sell order flow imbalance net of cancellations over the past 10 seconds (`ofi_10s`)
+
+In the original design, inference multiplied the predicted drift by the sign of the parent order and formed the timing signal `alpha_bps` as a linear combination of this signed drift, spread narrowing relative to a rolling baseline, and the price deviation from a slow EMA. Buys and sells shared all parameters to balance execution gains across sides.
+
+### 3. Conservative passive orders, cancellation limits, and compliance
+
+Before the final execution phase, the proposed strategy posted a single passive `DAY` order when the spread reached a threshold based on the validation median, short-term drift and price signals favored waiting, and recent aggressive volume on the opposite side could clear a conservative estimate of the queue ahead under first-in, first-out (FIFO) matching. If the spread spanned multiple ticks, the proposed strategy could improve the quote by one tick.
+
+To retain queue priority, the proposed strategy canceled only when the final phase began, the market moved substantially away from the order, or execution fell well behind schedule, and placed no new order in the same step as a cancellation. The goals were to keep the cancellation rate for unfilled passive orders well below `65%` during the regular window and maintain `0` rejections for rule violations.
+
+## Reproducibility
 
 ```bash
 python3 train.py --train /data/input_files/train --validation /data/input_files/validation --out weights.json
 ```
 
-全流程仅依赖 Python 标准库，支持评分器在无网络 `chroot` + `seccomp` 沙箱中删除 `weights.json` 后确定性重建。
+The entire workflow uses only the Python standard library. In a network-isolated `chroot` + `seccomp` sandbox, the grader can delete `weights.json` and rebuild it deterministically.

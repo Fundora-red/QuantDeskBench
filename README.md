@@ -15,7 +15,7 @@
   &nbsp;·&nbsp;
   <a href="https://arxiv.org/abs/2611.27635v1"><strong>Technical Report</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://fundora.red/en/articles/quantbench/">Architecture Essay</a>
+  <a href="https://fundora.red/en/articles/quantbench/">Benchmark Architecture</a>
   &nbsp;·&nbsp;
   <a href="./tasks/README.md"><strong>Public Harbor Tasks</strong></a>
   &nbsp;·&nbsp;
@@ -24,27 +24,25 @@
   <a href="#leaderboard">Leaderboard</a>
   &nbsp;·&nbsp;
   <a href="#coverage">Coverage</a>
-  &nbsp;·&nbsp;
-  <a href="./README_CN.md">中文文档</a>
 </p>
 
 ---
 
 ## Project Background
 
-**QuantDeskBench** is a benchmark developed by **[Fundora](https://fundora.red/en/)** to evaluate how well LLM agents perform quantitative research and trading tasks.
+[Fundora](https://fundora.red/en/) developed **QuantDeskBench** to evaluate LLM agents on quantitative research and trading tasks.
 
-Agents work with financial data, develop predictive signals, construct portfolios, and implement trading and risk-management strategies under realistic market constraints. Their solutions are evaluated using task-specific metrics, with an emphasis on out-of-sample performance and reproducibility.
+Agents write code to process financial data, identify predictive factors, build forecasts, optimize portfolios, execute trades, evaluate strategies, and develop trading systems. Each task scores the results of running that code under realistic market constraints, with an emphasis on out-of-sample performance and reproducibility.
 
-The benchmark spans **5 asset classes, 12 asset domains, and 7 stages of quantitative research** across low-, medium-, and high-frequency settings. The leaderboard covers **45 tasks**, including **6 public tasks**.
+The benchmark spans **5 asset classes, 12 asset domains, and 7 stages of quantitative research** across low-, medium-, and high-frequency settings. The leaderboard covers **45 tasks**, including [6 public tasks](tasks/README.md#task-catalog).
 
-QuantDeskBench expands on [Report2Alpha-Bench](paper/Report2Alpha-Bench.pdf) with a broader task set and a 0–1 scale instead of 0–100, so scores are not directly comparable.
+QuantDeskBench expands the task set of [Report2Alpha-Bench](paper/Report2Alpha-Bench.pdf) and changes the scoring scale from 0–100 to 0–1. Scores across the two benchmarks are not directly comparable.
 
 ## Leaderboard
 
 ### Overall Leaderboard
 
-The overall score is the mean across all 45 tasks. Each stage score is the mean for that stage. All scores are rounded to four decimal places.
+The overall score gives each of the 45 tasks equal weight. Each stage score averages the tasks in that stage. Scores are rounded to four decimal places.
 
 | Stage | Markets | Evaluated Tasks | GPT-6.3-Astra | DeepSeek V4.1 Flash |
 | --- | --- | ---: | ---: | ---: |
@@ -54,12 +52,12 @@ The overall score is the mean across all 45 tasks. Each stage score is the mean 
 | 4. Portfolio Optimization & Risk Management | US Equities, A-Shares, ETFs, Crypto | 8 | **0.5024** | 0.3071 |
 | 5. Execution & Market Making | A-Shares, Sector / ETFs | 4 | **0.5640** | 0.1625 |
 | 6. Strategy Evaluation & Research | Crypto | 1 | **0.4753** | 0.3288 |
-| 7. Quantitative Systems Engineering | Cross-Market Backtesting Infrastructure | 1 | **0.3150** | 0.1750 |
+| 7. Quantitative Systems Engineering | Cross-Market / Backtesting Infrastructure | 1 | **0.3150** | 0.1750 |
 | **Total / Mean** | Multiple Assets and Research Stages | **45** | **0.5829** | 0.3239 |
 
 ### Public Task Results
 
-Evaluation results for the six public tasks on a `[0, 1]` scale. The higher score in each row is shown in bold.
+Scores range from 0 to 1. Bold indicates the higher score in each row.
 
 | Task | GPT-6.3-Astra | DeepSeek V4.1 Flash |
 | --- | ---: | ---: |
@@ -78,17 +76,17 @@ Evaluation results for the six public tasks on a `[0, 1]` scale. The higher scor
 
 | Stage | Research and Engineering Scope | Typical Output |
 | --- | --- | --- |
-| 1. Data Processing | Market-data cleaning, corporate actions, calendar alignment, point-in-time financial records reconstructed by disclosure time, disclosure extraction, and multi-source reconciliation. | Auditable data and feature tables |
-| 2. Pricing, Factors & Signals | Asset pricing, price/volume and fundamental factors, event and microstructure signals, and factor cleaning, neutralization, and orthogonalization. | Prices, individual factors, or signal sets |
-| 3. Signal Synthesis & Forecasting | Factor selection, linear/nonlinear combinations, cross-sectional and time-series prediction, and mixed-frequency signal fusion. | Combined predictions, probabilities, or signal weights |
-| 4. Portfolio Optimization & Risk Management | Covariance and risk models, portfolio optimization under trading-cost and liquidity constraints, multi-asset allocation, exposure control, and dynamic hedging. | Target holdings, portfolio weights, or hedges |
-| 5. Execution & Market Making | Order scheduling, TWAP/VWAP comparisons, order submission, cancellation and fill management, routing, two-sided quoting, and intraday inventory and risk management. | Executable orders, quotes, or trading schedules |
-| 6. Strategy Evaluation & Research | Performance attribution, out-of-sample diagnostics, overfitting and capacity analysis, TCA, live/backtest discrepancy analysis, and research reproduction. | Performance reports, diagnostics, and improvement plans |
-| 7. Quantitative Systems Engineering | Backtesting frameworks and code audits, market-data and matching simulators, OMS/EMS, and risk-system engineering. | Working systems, code fixes, or audit findings |
+| 1. Data Processing | Clean market data, adjust for corporate actions, align trading calendars, extract information from corporate disclosures, reconstruct point-in-time financial records as of each disclosure, and reconcile sources. | Auditable data and feature tables |
+| 2. Pricing, Factors & Signals | Price assets and derive factors from prices, volume, and fundamentals. Extract event and microstructure signals. Clean, neutralize, and orthogonalize factors. | Prices, individual factors, or signal sets |
+| 3. Signal Synthesis & Forecasting | Select factors, build linear and nonlinear combinations, make cross-sectional and time-series forecasts, and combine signals across frequencies. | Combined forecasts, directional probabilities, or signal weights |
+| 4. Portfolio Optimization & Risk Management | Model covariance and risk, optimize portfolios under trading cost and liquidity constraints, allocate across assets, control exposures, and hedge dynamically. | Target holdings, portfolio weights, or hedges |
+| 5. Execution & Market Making | Split parent orders and compare execution with time- and volume-weighted average price benchmarks (TWAP and VWAP). Submit, route, and cancel orders, track fills, quote both sides, and manage inventory and risk throughout execution. | Executable orders, quotes, or trading schedules |
+| 6. Strategy Evaluation & Research | Attribute performance and assess out-of-sample results, overfitting, and capacity. Perform transaction cost analysis (TCA), investigate gaps between live trading and backtests, and reproduce research. | Performance reports, diagnostics, and improvement plans |
+| 7. Quantitative Systems Engineering | Build backtesting frameworks, audit code, and simulate market data and order matching. Develop and maintain order management systems (OMS), execution management systems (EMS), and risk systems. | Working systems, code fixes, or audit findings |
 
 ### Market and Frequency Coverage
 
-The matrix below outlines the full design scope of QuantDeskBench across **12 asset domains × 7 stages** (see the Overall Leaderboard above for the current 45 evaluated tasks). **Low and Medium Frequency** covers daily and multi-day data; **All Frequencies** covers both low/medium-frequency data and intraday minute, order-book, and tick data.
+The matrix shows the benchmark's design scope across 12 asset domains and 7 workflow stages. See the [overall leaderboard](#overall-leaderboard) for the distribution of the 45 evaluated tasks. **Low and Medium Frequency** primarily uses daily and multiday data; **All Frequencies** additionally covers high-frequency minute bars, order book snapshots, and tick-by-tick trade data.
 
 | Asset Class | Asset Domain | 1. Data Processing | 2. Pricing, Factors & Signals | 3. Signal Synthesis & Forecasting | 4. Portfolio Optimization & Risk Management | 5. Execution & Market Making | 6. Strategy Evaluation & Research | 7. Quantitative Systems Engineering |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -109,7 +107,7 @@ The matrix below outlines the full design scope of QuantDeskBench across **12 as
 
 ### 1. Repository Check & Synthetic Tests (No External Data Needed)
 
-From the repository root, use Python 3.12 to validate repository integrity and run the synthetic Microprice unit tests. These checks verify packaging and core logic only and **do not produce leaderboard scores**:
+Run these commands from the repository root with Python 3.12. They check repository integrity and test the microprice task on synthetic data. **These checks do not produce leaderboard scores.**
 
 ```sh
 python3.12 -B verify.py
@@ -118,7 +116,7 @@ python3.12 -B tasks/02-fac-cn-hf-orderflow-microprice-prediction/authoring/test_
 
 ### 2. Run a Bundled Example Task
 
-Tasks **01, 04, and 06** include their datasets. Install Docker with Compose v2 and BuildKit, plus uv for `uvx`. With Homebrew, run `brew install uv`.
+Tasks **01, 04, and 06** include their datasets. Install Docker (with Compose v2 and BuildKit) and uv for `uvx` (with Homebrew, run `brew install uv`).
 
 Run the reference solution for task 01 from the repository root. The first run may need network access to download tools, images, and dependencies.
 
@@ -128,24 +126,22 @@ uvx --from harbor==0.25.0 harbor run --path tasks/01-data-us-lf-semiconductor-pi
 
 ### 3. Evaluate Your Own Agent & Remaining Tasks
 
-- **Evaluate a custom model:** Replace `--agent oracle` with your agent and pass `--model <model-id>`.
-- **Tasks 02, 03, and 05:** Obtain these datasets separately. Extract the matching archive into the task folder or set `QDB_DATA_DIR`; see [Task Catalog & Setup](tasks/README.md#data-access--setup) for details.
+- To evaluate your model, replace `--agent oracle` with `--agent <agent-name>` and pass `--model <model-id>`.
+- Because the datasets for **tasks 02, 03, and 05** are large, [obtain them separately](tasks/README.md#data-access--setup). Extract the matching archive into the task folder or set `QDB_DATA_DIR` to the absolute path of the directory containing `public/` and `private/`.
 
 [Task Catalog & Setup](tasks/README.md) · [Paper PDF](paper/Report2Alpha-Bench.pdf) · [BibTeX](paper/citation.bib)
 
 ## About Fundora
 
-**Fundora** brings together portfolio managers, quantitative researchers, and engineers with experience at leading quantitative investment firms in China.
+**Fundora** brings together portfolio managers, quantitative researchers, and system engineers with quantitative research and live trading experience at leading quantitative investment firms in China.
 
-The team draws on its experience in live trading and investment research to design tasks that test whether AI agents can produce reliable, reproducible results on unseen market data.
+The team uses research methods, trading rules, and risk controls from live portfolio management to test whether agents' solutions work on unseen market data and whether others can reproduce the results.
 
 ## Authors & Contact
 
-**Fundora Lab:** Yun Zhang, Hui Yang, Wei Meng
+**Fundora Lab** — Yun Zhang, Hui Yang, Wei Meng
 
-- **Website:** [https://fundora.red/en/](https://fundora.red/en/)
-- **Email:** [yzhyun0321112x@gmail.com](mailto:yzhyun0321112x@gmail.com)
-- **RedNote:** [https://www.xiaohongshu.com/user/profile/5bd087e278db6f0001c409d4](https://www.xiaohongshu.com/user/profile/5bd087e278db6f0001c409d4)
+[Website](https://fundora.red/en/) · [yzhyun0321112x@gmail.com](mailto:yzhyun0321112x@gmail.com) · [RedNote](https://www.xiaohongshu.com/user/profile/5bd087e278db6f0001c409d4)
 
 *Please exclude all benchmark tasks, data, and reference solutions from model training corpora.*  
 [Security](SECURITY.md) · [Notice](NOTICE.md) · [CITATION.cff](CITATION.cff)

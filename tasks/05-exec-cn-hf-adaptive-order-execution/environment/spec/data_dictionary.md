@@ -1,80 +1,80 @@
-# 输入数据与观测字典
+# Input data and observation dictionary
 
-公开数据位于只读目录 `/data/input_files/`，由匿名标的池、数据索引、窗口行情切片与配套契约文件组成。
+The read-only directory `/data/input_files/` contains the anonymized universe, split indexes, market data slices for each execution window, and the corresponding data contracts.
 
-## 公开文件清单
+## Public files
 
-| 路径 | 用途 |
+| Path | Contents |
 | --- | --- |
-| `/data/input_files/universe.json` | 固定 500 只匿名 A 股标的清单，`s001`–`s500`，含板块、交易所与 ST 标记 |
-| `/data/input_files/train.json` | 训练集索引，含 34 个有效交易日，按单调递增 `day_index` 组织 |
-| `/data/input_files/validation.json` | 验证集索引，含 4 个有效交易日 |
-| `/data/input_files/train/*.gz` | 训练集母单窗口 Level-2 切片，命名形如 `d00000.gz` |
-| `/data/input_files/validation/*.gz` | 验证集母单窗口 Level-2 切片，命名形如 `v00000.gz` |
-| `/data/input_files/contract.json` | 仿真引擎参数、观测与动作结构化契约 |
-| `/data/input_files/field_dictionary.json` | 原始流字段、交易所差异与 `.gz` 元组下标定义 |
+| `/data/input_files/universe.json` | Fixed universe of 500 anonymized A-share stocks, `s001`–`s500`, with board, exchange, and special treatment (ST) status |
+| `/data/input_files/train.json` | Training index covering 34 valid trading days in increasing order of `day_index` |
+| `/data/input_files/validation.json` | Validation index covering 4 valid trading days |
+| `/data/input_files/train/*.gz` | Level-2 slices for training parent order windows, named like `d00000.gz` |
+| `/data/input_files/validation/*.gz` | Level-2 slices for validation parent order windows, named like `v00000.gz` |
+| `/data/input_files/contract.json` | Simulator parameters and schemas for observations and actions |
+| `/data/input_files/field_dictionary.json` | Raw stream fields, exchange-specific conventions, and tuple positions in `.gz` files |
 
-说明：真实证券代码、自然交易日期与事后市值/排名元数据均已脱敏移除。每个交易日目标抽样 30 只标的，经成交量闭合等数据质量过滤后个别交易日不足 30 个证券日。
+The dataset omits actual security codes, calendar dates, and ex post market capitalization and ranking metadata. Sampling targets 30 stocks per trading day. Some days have fewer than 30 security-days after quality checks, including volume reconciliation.
 
-## 交易所语义与同毫秒口径
+## Exchange conventions and events in the same millisecond
 
-连续竞价时段为 `09:30:00.000`–`11:30:00.000`，即 `34200000`–`41400000 ms`，以及 `13:00:00.000`–`14:57:00.000`，即 `46800000`–`53820000 ms`，时区为 `Asia/Shanghai`，时间戳单位为当日零点起的毫秒数。
+Continuous trading runs from `09:30:00.000` to `11:30:00.000` (`34200000`–`41400000 ms`) and from `13:00:00.000` to `14:57:00.000` (`46800000`–`53820000 ms`). Timestamps count milliseconds since midnight in `Asia/Shanghai`.
 
-深市与沪市的逐笔委托和撤单口径不同：
+Shenzhen and Shanghai report individual orders and cancellations differently.
 
-- 深市 `SZ`，`order_semantics="SZ_full"`：`orders` 为全量新委托，类型 `'0'` 为限价、`'1'` 为对手方最优、`'U'` 为本方最优；撤单源自逐笔成交中的撤单记录，已归入 `cancels` 流且撤单价格记为 `0.0`。
-- 沪市 `SH`，`order_semantics="SH_residual"`：`orders` 为剩余挂单，类型 `'A'` 为新增，撤单 `'D'` 已归入 `cancels` 流，非委托状态消息 `'S'` 已剔除；`trades` 仅含实际成交。
+- Shenzhen (`SZ`, `order_semantics="SZ_full"`) reports all new orders in `orders`. Type `'0'` denotes a limit order, `'1'` the best price on the opposite side, and `'U'` the best price on the same side. Cancellations from the raw trade feed appear in `cancels` with price `0.0`.
+- Shanghai (`SH`, `order_semantics="SH_residual"`) reports residual resting orders in `orders`. Type `'A'` denotes an addition. Cancellations (`'D'`) appear in `cancels`. The dataset excludes status messages (`'S'`). The `trades` stream contains only executions.
 
-盘口、委托与成交来自独立数据流，不存在跨流全局序号。在任意决策时点 `T`，因果截断只包含 `ts_ms <= T` 的记录，不做同毫秒内的跨流先后推断。
+Quotes, orders, and trades come from independent streams with no global sequence number. At decision time `T`, the causal cutoff includes only records with `ts_ms <= T`. The engine infers no ordering across streams within the same millisecond.
 
-## 窗口切片 `.gz` 结构
+## Window slice format (`.gz`)
 
-每个 `.gz` 文件为 gzip 压缩的 UTF-8 JSON，时间范围截断至对应母单窗口的 `[start_ms - 15000, end_ms]`。顶层键包括 `task_bundle`、`schema_version`、`slice_id`、`symbol`、`day_index`、`exchange`、`is_st`、`order_semantics`、`prev_close`、`rules`、`train_full_day_volume`、`quotes`、`orders`、`cancels`、`trades`。其中 `train_full_day_volume` 在训练集上记录当日全天成交股数以估计历史流动性先验，在验证集上为 `null`。
+Each `.gz` file contains gzip-compressed UTF-8 JSON covering `[start_ms - 15000, end_ms]` for the corresponding parent order. The top-level keys are `task_bundle`, `schema_version`, `slice_id`, `symbol`, `day_index`, `exchange`, `is_st`, `order_semantics`, `prev_close`, `rules`, `train_full_day_volume`, `quotes`, `orders`, `cancels`, and `trades`. In training, `train_full_day_volume` gives the full day's trading volume in shares for estimating historical liquidity priors. In validation, it is `null`.
 
-四类明细流以定长数组存储，下标含义如下：
+Each record in the four streams is a fixed-length array with the following field order.
 
-- `quotes[i]`：`[ts_ms, bid_prices_10, ask_prices_10, bid_sizes_10, ask_sizes_10, cum_volume_shares, cum_turnover_cny]`
-- `orders[i]`：`[ts_ms, order_id, side ('B'|'S'), price_cny, qty_shares, order_type]`
-- `cancels[i]`：`[ts_ms, ref_id, side ('B'|'S'), price_cny, qty_shares]`
-- `trades[i]`：`[ts_ms, trade_id, aggressor_side ('B'|'S'|'N'), price_cny, qty_shares, ask_order_id, bid_order_id]`
+- `quotes[i]` — `[ts_ms, bid_prices_10, ask_prices_10, bid_sizes_10, ask_sizes_10, cum_volume_shares, cum_turnover_cny]`
+- `orders[i]` — `[ts_ms, order_id, side ('B'|'S'), price_cny, qty_shares, order_type]`
+- `cancels[i]` — `[ts_ms, ref_id, side ('B'|'S'), price_cny, qty_shares]`
+- `trades[i]` — `[ts_ms, trade_id, aggressor_side ('B'|'S'|'N'), price_cny, qty_shares, ask_order_id, bid_order_id]`
 
-价格单位为人民币元 CNY，数量单位为股 shares。
+Prices are in Chinese yuan (CNY) and quantities are in shares.
 
-## 在线观测 `observation` 字段
+## Online `observation` fields
 
-回放期间每 10 秒调用一次 `Policy.on_step(observation)`。`observation` 为字典，包含当前决策毫秒时间戳 `ts_ms` 和长度为 1 的列表 `parents`，仅含当前回放的单个母单字典，不含自然日期字段。
+During replay, the engine calls `Policy.on_step(observation)` every 10 seconds. The `observation` dictionary contains the current decision timestamp `ts_ms` in milliseconds and a list `parents` of length 1. Its only entry is a dictionary for the parent order under replay. The observation contains no calendar date.
 
-`parents[0]` 字段说明如下：
+The following table describes `parents[0]`.
 
-| 字段 | 类型 | 说明 |
+| Field | Type | Description |
 | --- | --- | --- |
-| `parent_id` | string | 匿名母单标识 |
-| `symbol` | string | 匿名标的代码，`s001`–`s500` |
-| `exchange` | string | 交易所，`"SZ"` 或 `"SH"` |
-| `board` | string | 板块，`"00.SZ"`、`"30.SZ"`、`"60.SH"`、`"68.SH"` |
-| `order_semantics` | string | `"SZ_full"` 或 `"SH_residual"` |
-| `side` | string | 方向，`"buy"` 或 `"sell"` |
-| `delta_shares` | int | 目标仓位变动，正买负卖 |
-| `target_qty` | int | 目标股数，等于 `abs(delta_shares)` |
-| `filled_qty` | int | 截至当前已成交股数 |
-| `remaining_qty` | int | 未成交股数，等于 `max(0, target_qty - filled_qty)` |
-| `open_qty` | int | 当前在途被动挂单未成交总量 |
-| `open_orders` | list[dict] | 在途挂单列表，每项含 `order_id`、`price`、`remaining_qty`、`placed_ts_ms` |
-| `initial_position` | int | 窗口起始持仓股数 |
-| `current_position` | int | 当前持仓股数 |
-| `sellable_qty` | int | 当前 T+1 可卖股数；卖出母单初始等于 `target_qty`，当日买入不增加可卖量 |
-| `available_sellable_qty` | int | 扣减在途卖单后的可用可卖股数 |
-| `cash` | float | 当前账户现金，单位 CNY |
-| `available_cash` | float | 扣减在途买单预留资金含预估规费与最低佣金后的可用现金 |
-| `prior_daily_volume` | float | 训练期历史日成交量中位数先验 $V_{\text{prior}}$，单位股；按标的、板块、全局依次回退 |
-| `start_ms` / `end_ms` | int | 母单执行起止毫秒时间戳 |
-| `arrival_midprice` | float | 起点有效双边中间价 $P_0$，单位 CNY |
-| `min_order_qty` | int | 最小申报股数，主板与创业板为 `100`，科创板为 `200` |
-| `quantity_step` | int | 申报步长，主板与创业板为 `100`，科创板为 `1` |
-| `allow_odd_lot_sell_clear` | bool | 是否允许卖出零股一次性清尾 |
-| `lower_price_limit` / `upper_price_limit` | float | 当日跌停价 / 涨停价，单位 CNY |
-| `available_participation_qty` | int | 当前步可用的剩余参与率与进度额度，单位股 |
-| `observed_window_market_volume` | int | 窗口起点至当前已观测市场累计成交股数 |
-| `bid1` / `ask1` | float | 当前有效买一价 / 卖一价，对应档位无量时为 `0.0` |
-| `quotes` | dict | 扣除单次消耗账本后的十档盘口：`quote_ts_ms`、`quote_age_ms`、`bid_prices`、`ask_prices`、`bid_sizes`、`ask_sizes` |
-| `market_flow_10s` | dict | 近 10 秒市场流量：`trade_volume`、`trade_buy_volume`、`trade_sell_volume`、`trade_vwap`、`order_buy_volume`、`order_sell_volume`、`cancel_buy_volume`、`cancel_sell_volume`；若近 10 秒 `trade_volume == 0`，`trade_vwap` 回退为当前双边中间价，否则回退为 `arrival_midprice` |
+| `parent_id` | string | Anonymized parent order ID |
+| `symbol` | string | Anonymized security code, `s001`–`s500` |
+| `exchange` | string | Exchange, either `"SZ"` or `"SH"` |
+| `board` | string | Listing board, one of `"00.SZ"`, `"30.SZ"`, `"60.SH"`, or `"68.SH"` |
+| `order_semantics` | string | `"SZ_full"` or `"SH_residual"` |
+| `side` | string | Order side, either `"buy"` or `"sell"` |
+| `delta_shares` | int | Target position change, positive for buys and negative for sells |
+| `target_qty` | int | Target shares, equal to `abs(delta_shares)` |
+| `filled_qty` | int | Shares filled so far |
+| `remaining_qty` | int | Unfilled shares, equal to `max(0, target_qty - filled_qty)` |
+| `open_qty` | int | Total unfilled shares in outstanding passive orders |
+| `open_orders` | list[dict] | Outstanding orders, each with `order_id`, `price`, `remaining_qty`, and `placed_ts_ms` |
+| `initial_position` | int | Shares held at the start of the window |
+| `current_position` | int | Shares currently held |
+| `sellable_qty` | int | Shares eligible for sale under T+1. For a sell parent order, this starts at `target_qty`. Same-day purchases do not increase it. |
+| `available_sellable_qty` | int | Sellable shares after deducting shares committed to outstanding sell orders |
+| `cash` | float | Current cash balance in CNY |
+| `available_cash` | float | Cash after reserving funds for outstanding buy orders, including estimated fees and the minimum commission |
+| `prior_daily_volume` | float | Training-period median daily volume prior $V_{\text{prior}}$ in shares. The engine uses the stock median, falling back to the board median and then the global median. |
+| `start_ms` / `end_ms` | int | Start and end timestamps of the parent order execution window in milliseconds |
+| `arrival_midprice` | float | Midpoint $P_0$ of the valid two-sided quote at the start of the window, in CNY |
+| `min_order_qty` | int | Minimum order size in shares, `100` on the Main Board and ChiNext, `200` on the STAR Market |
+| `quantity_step` | int | Order size increment in shares, `100` on the Main Board and ChiNext, `1` on the STAR Market |
+| `allow_odd_lot_sell_clear` | bool | Whether a single sell order may clear the remaining odd lot |
+| `lower_price_limit` / `upper_price_limit` | float | Daily lower and upper price limits in CNY |
+| `available_participation_qty` | int | Shares still available under the participation and schedule limits at this step |
+| `observed_window_market_volume` | int | Cumulative market volume in shares observed since the start of the window |
+| `bid1` / `ask1` | float | Current effective best bid and ask. Each is `0.0` if its level has no volume. |
+| `quotes` | dict | Available depth at each of ten levels after accounting for prior fills and depth recovery. Fields include `quote_ts_ms`, `quote_age_ms`, `bid_prices`, `ask_prices`, `bid_sizes`, and `ask_sizes`. |
+| `market_flow_10s` | dict | Market flow over the last 10 seconds includes `trade_volume`, `trade_buy_volume`, `trade_sell_volume`, `trade_vwap`, `order_buy_volume`, `order_sell_volume`, `cancel_buy_volume`, and `cancel_sell_volume`. If the last 10 seconds show `trade_volume == 0`, `trade_vwap` defaults to the current midpoint when both sides are quoted and to `arrival_midprice` otherwise. |

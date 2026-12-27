@@ -11,6 +11,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -B verify.py
+      - run: python -B .github/check_english.py
       - run: find tasks -name '*.sh' -print0 | xargs -0 -n1 bash -n
       - run: python -B tasks/02-fac-cn-hf-orderflow-microprice-prediction/authoring/test_engineering.py
       - run: python -B -m unittest discover -s tasks/02-fac-cn-hf-orderflow-microprice-prediction/authoring/common_l2_sdk -p 'test_*.py'

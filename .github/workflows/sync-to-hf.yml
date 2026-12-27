@@ -24,7 +24,7 @@ jobs:
       - name: Verify repository integrity
         run: python -B verify.py
 
-      - name: Prepare README files for Hugging Face Dataset Card
+      - name: Prepare the Hugging Face dataset card
         run: |
           python3 - <<'PY'
           import re
@@ -39,10 +39,6 @@ jobs:
           readme = re.sub(r'href="\./([^"]+)"', rf'href="{base}\1"', readme)
           readme = readme.replace(hf_link, gh_link)
           Path("README.md").write_text(f"{header}\n{readme}", encoding="utf-8")
-
-          readme_cn = Path("README_CN.md").read_text(encoding="utf-8")
-          readme_cn = readme_cn.replace(hf_link, gh_link)
-          Path("README_CN.md").write_text(readme_cn, encoding="utf-8")
           PY
 
       - name: Sync to Hugging Face Dataset

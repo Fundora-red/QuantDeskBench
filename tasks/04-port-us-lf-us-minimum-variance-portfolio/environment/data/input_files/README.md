@@ -1,21 +1,21 @@
-# 数据说明：美股最小方差组合
+# Data guide for the US minimum-variance portfolio
 
-- **数据获取**：已随仓提供，约 41 MiB。行情分为[开发期](../../../data/public/market_daily.parquet)和[独立评估期](../../../data/private/market_daily.parquet)。
-- **数据概览**：498 只匿名美股（`stock001`–`stock498`）× 1,747 个连续匿名交易日（`day_id = 1..1747`，共 870,006 行）；价格按每只股票首次有效全收益后复权收盘价缩放至 `100.0`，保留真实收益率、日内振幅与美元成交额 `dollar_volume`。
-- **字段与契约**：[data_dictionary.md](../../spec/data_dictionary.md) · [rules.md](../../spec/rules.md) · [题面](../../../instruction.md)
+- **Data access** — The repository includes about 41 MiB of market data split into a [development period](../../../data/public/market_daily.parquet) and a [holdout evaluation period](../../../data/private/market_daily.parquet).
+- **Coverage** — The panel covers 498 anonymized US stocks (`stock001`–`stock498`) across 1,747 consecutive anonymized trading days (`day_id = 1..1747`), for a total of 870,006 rows. Prices are scaled so that each stock's first valid total-return-adjusted close equals `100.0`. Scaling preserves actual returns, relative intraday high–low ranges, and dollar trading volume (`dollar_volume`).
+- **Fields and requirements** — [data_dictionary.md](../../spec/data_dictionary.md) · [rules.md](../../spec/rules.md) · [Task instructions](../../../instruction.md)
 
-## 文件与切分
+## Files and data splits
 
-| 区间 | 范围 | 容器路径 / 用途 |
+| Period | Coverage | Container path or use |
 | --- | --- | --- |
-| 公开开发期 | `day_id` 1–1,258（626,484 行） | 启动时只读挂载至 `/app/data/input_files/market_daily.parquet`（附 `public_meta.json`） |
-| 独立评估期 | 决策日 1,257–1,745 / 收益日 1,259–1,747 | 评分器合并两段面板，逐日向提交代码流式暴露 `day_id <= t` 历史 |
+| Public development | `day_id` 1–1,258 (626,484 rows) | At startup, the container mounts the data read-only at `/app/data/input_files/market_daily.parquet` alongside `public_meta.json` |
+| Holdout evaluation | Decision days 1,257–1,745 / return days 1,259–1,747 | The grader combines both panels. On each decision day *t*, it gives the submission access only to history with `day_id <= t`. |
 
-## 本地准备与自检
+## Local setup and self-check
 
-本地自检会直接导入并执行提交的 Python 代码。请仅在隔离环境中检查你信任的代码。
+The local checker imports and runs the submitted Python code directly. Run it only on trusted code in an isolated environment.
 
-在任务根目录执行以下命令。
+Run these commands from the task root.
 
 ```sh
 python3.12 -m pip install -r environment/requirements.txt

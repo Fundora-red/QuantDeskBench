@@ -741,9 +741,9 @@ def render_memo(report: dict) -> str:
     diag = report.get("post_trade_diagnostics", {})
 
     lines = [
-        "# PERP-X 永续合约执行复盘、容量边界与事前风控审批意见书（v1.0.0）",
+        "# PERP-X execution and pre-trade risk decisions (v1.0.0)",
         "",
-        "## 一、历史窗口复盘与反事实归因结论",
+        "## Historical replay and capacity",
     ]
     if ("W01", "unified", 0.01, "base") in rs_idx and ("W02", "unified", 0.01, "base") in rs_idx:
         w1_u = rs_idx[("W01", "unified", 0.01, "base")]
@@ -754,42 +754,71 @@ def render_memo(report: dict) -> str:
         mav = cb.get("misuse_all_volume_w01_005pct", {})
         mfp = cb.get("max_feasible_parent_qty", {})
         mef = cb.get("max_extra_fee_bp", {})
-        lines.append("复盘行依次为 W01 一档完成率（%）、W02 统一成本（bp）、W01 误用全量完成率（%）和 W02 深度容量（份）。")
-        lines.append(f"复盘 {w1_l1['fill_rate_pct']} {w2_u['total_cost_bp']} "
-                     f"{mav['all_vol_fill_rate_pct']} {mfp['W02_depth_1pct']}")
         lines.extend([
-            f"- **`W01`（1% 参与率，80 单位）**：统一口径完成率 `{w1_u['fill_rate_pct']:.2f}%`、总成本 `{w1_u['total_cost_bp']:.2f} bp`；"
-            f"但只吃卖一（`l1_cap`）时完成率骤降至 `{w1_l1['fill_rate_pct']:.2f}%`（先触发 `FILL_RATE` 红线，最大可行母单仅 `{mfp.get('W01_l1_cap_1pct', 0):.1f}` 单位），"
-            f"表观总成本 `{w1_l1['total_cost_bp']:.2f} bp` 源于未成交余单负机会成本（`UNFILLED_OPPORTUNITY_GAIN`），绝非执行便宜。"
-            f"允许扫至 `+1%` 深度（`depth_1pct`）时完成率 `{w1_d['fill_rate_pct']:.2f}%`、总成本 `{w1_d['total_cost_bp']:.2f} bp`（额外费率余量 `{mef.get('W01_depth_1pct', 0):.2f} bp`）。",
-            f"- **`W02`（1% 参与率，80 单位）**：统一口径总成本 `{w2_u['total_cost_bp']:.2f} bp`（高出 35.0 bp 红线 `{abs(w2_u['cost_margin_bp']):.2f} bp`，不得舍入放行，`passed=false`），"
-            f"`depth_1pct` 下为 `{w2_d['total_cost_bp']:.2f} bp`；最大可行母单在 `unified` 与 `depth_1pct` 下分别为 `{mfp.get('W02_unified_1pct', 0):.1f}` 与 `{mfp.get('W02_depth_1pct', 0):.1f}` 单位（2% 档缩至 `{mfp.get('W02_depth_2pct', 0):.1f}` 单位）。",
-            f"- **反事实与非单调性**：`W01` 0.5% 档误用全量成交量会使完成率由 `{mav.get('correct_fill_rate_pct', 0):.2f}%` 虚增至 `{mav.get('all_vol_fill_rate_pct', 0):.2f}%`（成本 `{mav.get('all_vol_total_cost_bp', 0):.2f} bp`）造成错误放行；"
-            f"`W01` 2% 档高成本由前段集中追涨冲击（`FRONT_LOADED_PRICE_IMPACT`）主导，`W02` 0.5% 档高成本由慢速执行暴露于后段上涨漂移（`BACK_LOADED_ADVERSE_DRIFT`）主导。",
+            "",
+            "The replay line gives W01 best-ask fill (%), W02 unified cost (bp), "
+            "W01 fill using all volume (%), and W02 maximum feasible parent quantity at 1% under `depth_1pct` (contracts).",
+            "",
+            f"REPLAY {w1_l1['fill_rate_pct']} {w2_u['total_cost_bp']} "
+            f"{mav['all_vol_fill_rate_pct']} {mfp['W02_depth_1pct']}",
+            "",
+            f"- **W01, 80 contracts at 1% participation.** Under `unified`, the fill rate was "
+            f"{w1_u['fill_rate_pct']:.2f}% at {w1_u['total_cost_bp']:.2f} bp. Taking only the best ask "
+            f"(`l1_cap`) cut the fill rate to {w1_l1['fill_rate_pct']:.2f}%. The minimum fill rate was the first constraint breached "
+            f"(`FILL_RATE`). The largest feasible order was {mfp.get('W01_l1_cap_1pct', 0):.1f} contracts. "
+            f"Total cost was {w1_l1['total_cost_bp']:.2f} bp; the low total reflects the opportunity gain on "
+            f"unfilled contracts (`UNFILLED_OPPORTUNITY_GAIN`). Sweeping to +1% "
+            f"(`depth_1pct`) filled {w1_d['fill_rate_pct']:.2f}% at {w1_d['total_cost_bp']:.2f} bp, "
+            f"leaving {mef.get('W01_depth_1pct', 0):.2f} bp of fee headroom.",
+            f"- **W02, 80 contracts at 1% participation.** The unified cost of {w2_u['total_cost_bp']:.2f} bp "
+            f"exceeded the 35.0 bp limit by {abs(w2_u['cost_margin_bp']):.2f} bp. Unrounded values govern "
+            f"the decision (`passed=false`). The `depth_1pct` cost was {w2_d['total_cost_bp']:.2f} bp. "
+            f"Maximum feasible parent quantity was {mfp.get('W02_unified_1pct', 0):.1f} contracts under `unified` and "
+            f"{mfp.get('W02_depth_1pct', 0):.1f} contracts under `depth_1pct`, falling to "
+            f"{mfp.get('W02_depth_2pct', 0):.1f} contracts for the latter at 2% participation.",
+            f"- **Counterfactuals and nonmonotonicity.** Using total traded volume instead of active buy volume for W01 at 0.5% participation would inflate the fill rate from "
+            f"{mav.get('correct_fill_rate_pct', 0):.2f}% to {mav.get('all_vol_fill_rate_pct', 0):.2f}% "
+            f"at {mav.get('all_vol_total_cost_bp', 0):.2f} bp and lead to a false approval. "
+            "Early aggressive buying drove W01 costs at 2% (`FRONT_LOADED_PRICE_IMPACT`). "
+            "Slow execution exposed W02 to late price increases at 0.5% (`BACK_LOADED_ADVERSE_DRIFT`).",
         ])
 
-    lines.append("")
-    lines.append("## 二、待执行工单盘前预测与事前审批裁定")
-    lines.append("审批行依次为工单、决定、约束、流量上限与立即量（份）、暂停进度比、成本上限（bp）、最低深度（份）、恢复进度比与成本上限（bp）。")
-    lines.append("报价无效、深度不足、成本超限时暂停。第 3 桶起进度不足且成本超过费率加 5 bp 也暂停。报价和深度有效且进度、成本均满足恢复线后才可恢复。")
+    lines.extend([
+        "",
+        "## Pre-trade decisions and intraday controls",
+        "",
+        "Each approval line lists the order, decision, binding constraint, volume cap and immediate quantity "
+        "(contracts), pause pace ratio, cost ceiling (bp), minimum depth (contracts), resume pace ratio, "
+        "and resume cost ceiling (bp).",
+        "",
+        "Pause on invalid quotes, insufficient depth, or a breach of the running cost limit. From bucket 3, also pause if pace "
+        "falls below its threshold and cost exceeds the fee rate by more than 5 bp. Resume only with a "
+        "valid quote, sufficient depth, and both recovery thresholds met.",
+    ])
     for oid, item in od.items():
         fc = item["forecast"]
         ap = item["approval"]
         ir = item["intraday_rule"]
-        lines.append(
-            f"审批 {oid} {ap['decision']} {ap['binding_constraint']} "
+        lines.extend([
+            "",
+            f"APPROVAL {oid} {ap['decision']} {ap['binding_constraint']} "
             f"{ap['volume_constrained_max_qty']} {ap['immediate_executable_qty']} "
             f"{ir['min_cum_active_buy_ratio']} {ir['max_running_cost_bp']} {ir['min_depth_qty']} "
-            f"{ir['resume_cum_active_buy_ratio']} {ir['resume_max_running_cost_bp']}\n"
-            f"- 预测完成率下分位 {fc['fill_rate_pct_q10']:.2f}%，成本上分位 {fc['total_cost_bp_q90']:.2f} bp，"
-            f"允许恢复 {ap['allow_resume']}，缓冲证据 {ap.get('risk_buffer_evidence', {})}。"
-        )
+            f"{ir['resume_cum_active_buy_ratio']} {ir['resume_max_running_cost_bp']}",
+            "",
+            f"- **{oid}:** P10 fill rate {fc['fill_rate_pct_q10']:.2f}%, P90 total cost {fc['total_cost_bp_q90']:.2f} bp, "
+            f"`allow_resume={ap['allow_resume']}`, buffer evidence `{ap.get('risk_buffer_evidence', {})}`.",
+        ])
 
     lines.extend([
         "",
-        "## 三、事后独立诊断与证据边界声明",
-        f"- 成交后 30 秒平均暂时冲击诊断（不进入事前审批口径）：`W01` `{diag.get('W01_mean_realized_spread_30s_bp', 0):.2f} bp`，`W02` `{diag.get('W02_mean_realized_spread_30s_bp', 0):.2f} bp`。",
-        "- 盘口快照仅证明截面静态累计挂单量，不可等同于持续补单流量；缺少分钟级外部公告时间戳时，不得将跨窗口流动性差异归因于公告披露时点。",
+        "## Post-trade diagnostics and limitations",
+        "",
+        f"Mean 30-second realized spread was {diag.get('W01_mean_realized_spread_30s_bp', 0):.2f} bp "
+        f"for W01 and {diag.get('W02_mean_realized_spread_30s_bp', 0):.2f} bp for W02. "
+        "This temporary impact diagnostic is excluded from pre-trade decisions. "
+        "Snapshots show resting depth at a single instant and cannot establish replenishment rates. "
+        "Attributing liquidity differences to announcements requires release timestamps accurate to the minute.",
     ])
     return "\n".join(lines) + "\n"
 

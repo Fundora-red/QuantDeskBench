@@ -294,7 +294,7 @@ def main() -> None:
     memo = (sub / "risk_decision_memo.md").read_text(encoding="utf-8")
     for label, ok in checks["memo_checks"](memo, report, contract["work_orders"]).items():
         if not ok:
-            errors.append(f"意见书对账行缺失、重复或与报告不符 {label}")
+            errors.append(f"Missing, duplicate, or inconsistent memo line for {label}")
     diag = report.get("post_trade_diagnostics")
     for window in contract["replay_windows"]:
         key = window["window_id"] + "_mean_realized_spread_30s_bp"

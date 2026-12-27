@@ -1,52 +1,52 @@
-# 自适应交易执行
+# Adaptive order execution
 
-## 任务目标
+## Objective
 
-根据 A 股母单的目标仓位变动 `delta_shares`、账户约束和执行窗口，设计拆单策略。只使用当时可见的信息，动态调整下单时间、数量和成交方式，尽量让买单和卖单的含费执行成本（Implementation Shortfall）都低于 60 秒 TWAP 基准。
+Design a strategy to split each A-share parent order into child orders given the target position change `delta_shares`, account constraints, and execution window. At each decision, adjust order timing, size, and execution method using only information available then. Aim to reduce implementation shortfall, including fees, relative to the 60-second time-weighted average price (TWAP) benchmark on both buys and sells.
 
-基础分考察全部订单（40%）、大额订单（20%）、高冲击情景（20%）和跨日稳定性（20%）。成本改善按订单名义金额加权。稳定性取决于日度信息比率和日度改善的下四分位数。
+The base score combines cost improvements across all orders (40%), on large orders (20%), and in the high-impact stress scenario (20%) with day-to-day stability (20%). Cost improvements are weighted by order notional. Stability depends on the daily information ratio and the lower quartile of daily cost improvements.
 
-评分器将基础分依次乘以四项系数。每项系数介于 0 和 1 之间，任一项为 0 时总分为 0。
+The grader multiplies the base score by each of four factors. Each ranges from 0 to 1. If any factor is 0, the final score is 0.
 
-- **买卖均衡系数**取决于买单和卖单各自相对 TWAP 的成本改善幅度。任一侧未改善或两侧改善幅度相差过大都会扣分。
-- **完成率系数**同时考虑总完成率与 TWAP 的差距，以及各母单完成率的第 10 百分位数。
-- **合规系数**随违规拒单率升高而降低。距截止时间超过 90 秒时，频繁撤销完全未成交的被动挂单也可能扣分。
-- **风险系数**衡量单次下单的极端市场冲击，以及个别母单的执行成本恶化程度。
+- **Buy/sell balance** measures cost improvement over TWAP separately for buys and sells. You lose points if either side fails to improve or if the gap between the two improvements is too large.
+- **Completion** measures the gap in overall completion rates between your strategy and TWAP. It also accounts for the 10th percentile of completion rates across parent orders.
+- **Compliance** decreases as the rejection rate for rule violations rises. Frequently canceling passive orders with no fills when more than 90 seconds remain may also reduce your score.
+- **Risk** measures extreme market impact from individual child orders and the extent to which execution costs worsen on individual parent orders.
 
-## 输入与规格
+## Inputs and specifications
 
-以下路径在容器内只读提供：
+The following paths are read-only in the container.
 
-- `/data/input_files/`：500 只匿名标的 `s001`–`s500` 的 34 个训练日 `train/*.gz`、4 个验证日 `validation/*.gz` Level-2 切片，及 `contract.json`、`field_dictionary.json`。
-- `/app/spec/data_dictionary.md`：公开文件、沪深逐笔差异与 `observation` 字段。
-- `/app/spec/rules.md`：TWAP 基准、A 股风控校验、撮合冲击与成本公式。
-- `/app/spec/output_spec.md`：提交规范、`Policy` 接口、`train.py` 核验与沙箱限制。
-- `/opt/level2-starter/`：基准策略参考代码。
+- `/data/input_files/` contains Level-2 data slices for 500 anonymized securities (`s001`–`s500`) across 34 training days (`train/*.gz`) and 4 validation days (`validation/*.gz`), plus `contract.json` and `field_dictionary.json`.
+- `/app/spec/data_dictionary.md` describes the public files, differences between Shanghai and Shenzhen tick data, and the fields in `observation`.
+- `/app/spec/rules.md` defines the TWAP benchmark, A-share risk checks, order matching, market impact, and cost formulas.
+- `/app/spec/output_spec.md` covers submission requirements, the `Policy` interface, `train.py` verification, and sandbox restrictions.
+- `/opt/level2-starter/` contains the benchmark strategy implementation.
 
-回放沙箱不挂载 `/app/spec/`，运行期不得读取 `/app/spec/`。
+The replay sandbox does not mount `/app/spec/`. Your code must not read from `/app/spec/` at runtime.
 
-## 核心规则与口径
+## Core rules and conventions
 
-- 每笔母单独立回放。在 `[start_ms, end_ms)` 内，策略每 10 秒收到十档盘口、最近 10 秒的订单流、在途挂单和账户状态。每步返回的下单或撤单指令延迟 `50 ms` 生效。
-- 历史先验仅可使用训练数据；须遵守 A 股申报批量与零股清尾、涨跌停、T+1、资金冻结及参与率与进度上限。
-- 仿真含单次深度消耗账本、瞬时与累计冲击、保守 FIFO 被动撮合及机构规费；具体公式与参数见 `/app/spec/rules.md`，结构化参数同步见 `/data/input_files/contract.json`。
+- Each parent order is replayed independently. Every 10 seconds during `[start_ms, end_ms)`, the strategy receives a ten-level order book, order flow from the last 10 seconds, outstanding orders, and account state. Order placements and cancellations returned at each step take effect after a `50 ms` delay.
+- Estimate historical priors from training data only. Follow A-share rules for order lot sizes, odd-lot liquidation, daily price limits, T+1, and cash reservations. Respect participation and execution progress caps.
+- The simulator tracks depth depletion to prevent double counting and models immediate depth-dependent slippage, temporary and permanent market impact, conservative first-in, first-out (FIFO) matching for passive orders, and institutional trading fees. See `/app/spec/rules.md` for formulas and parameters and `/data/input_files/contract.json` for the same parameters in machine-readable form.
 
-## 交付要求与自检
+## Submission and self-check
 
-交付文件放入 `/app/submission`，目录与体积限制见 `/app/spec/output_spec.md`：
+Place your files in `/app/submission`. See `/app/spec/output_spec.md` for directory and size limits.
 
-- `model.py`：实现 `Policy` 类，提供 `initialize(self, config)` 与 `on_step(self, observation) -> list[dict]`。
-- `research.md`：简述批量权衡、微观特征、主被动切换与消融结果。
-- `train.py` 与 `weights.json`：使用拟合参数时成对提交，支持 `python3 train.py --train <train_dir> --validation <validation_dir> --out weights.json`，并满足隔离重建后的验证集回放一致性。
+- `model.py` must define a `Policy` class with `initialize(self, config)` and `on_step(self, observation) -> list[dict]`.
+- `research.md` must briefly describe the trade-offs in child order sizing, market microstructure features, how you switch between passive and aggressive execution, and ablation results.
+- `train.py` and `weights.json` must be submitted together if you use fitted parameters. Support `python3 train.py --train <train_dir> --validation <validation_dir> --out weights.json`. After retraining in isolation, the results must satisfy the validation replay consistency requirements.
 
-可通过验证服务在验证集运行本地核验。每次评测限 20 次请求，由独立服务持久计数，第 21 次拒绝；验证集公开，本地回放不计配额：
+You can check your submission on the validation set through an independent validation service, which maintains a persistent count of up to 20 requests per evaluation and rejects the 21st. The validation set is public, and local replays do not count against this quota.
 
 ```bash
 python3 /opt/level2/public_check.py /app/submission
 ```
 
-## 运行环境
+## Runtime environment
 
-- 工作目录：`/app`
-- 已安装依赖：隔离沙箱仅提供 Python 3.12 标准库
-- 网络与隔离：无网络，禁止使用 `subprocess`、`multiprocessing` 等派生子进程，其余限额见 `/app/spec/output_spec.md`
+- The working directory is `/app`.
+- Only the Python 3.12 standard library is available in the isolated sandbox.
+- Network access is disabled. You must not spawn child processes using `subprocess`, `multiprocessing`, or any other mechanism. See `/app/spec/output_spec.md` for other limits.

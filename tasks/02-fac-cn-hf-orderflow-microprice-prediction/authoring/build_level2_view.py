@@ -16,7 +16,7 @@ Uses the shared `common_l2_sdk` parser and enforces:
    `14:37:00-14:57:00` CST, 2,400s/day).
 4. Independent second-path bisect label verification directly against unwindowed full-day raw `行情.csv`
    (without calling `core.py`), requiring 0 mismatches across all valid labels.
-5. Full `BS标志` vs SZSE order-sequence cross-audit and price/turnover unit-scale verification.
+5. Check every raw buy/sell flag (`BS标志`) against SZSE order sequence numbers and verify price and turnover unit scales.
 6. Fits competitive public baselines (`environment/tools/models.py`) and the private reference model
    (`solution/ref_lib.py`) strictly on `public/train`, freezing `calibration.json` & `scoring.json`
    from `public/train` (`gain_epsilon`) and `public/validation` (`baseline`) ONLY; C^1 `reward_curve` uses the fixed scoring standard.

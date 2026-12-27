@@ -4,7 +4,7 @@ artifacts = ["/app/submission"]
 [task]
 name = "quantdeskbench/05-exec-cn-hf-adaptive-order-execution"
 version = "1.3.0"
-description = "Adaptive Order Execution · 自适应交易执行"
+description = "Split A-share parent orders adaptively to reduce execution costs relative to 60-second TWAP."
 keywords = ["finance", "quantitative-research", "05-exec-cn-hf-adaptive-order-execution"]
 
 [metadata]

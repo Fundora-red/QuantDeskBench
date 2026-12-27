@@ -23,10 +23,14 @@ def expected_buckets(config):
 
 def memo_checks(text, report, orders):
     lines = [line.split() for line in text.splitlines() if line.strip()]
+    # Normalize legacy prefixes before counting records across both languages.
+    aliases = {"审批": "APPROVAL", "复盘": "REPLAY"}
+    for line in lines:
+        line[0] = aliases.get(line[0], line[0])
     result = {}
     for order in orders:
         oid = order["order_id"]
-        matches = [line for line in lines if line[:2] == ["审批", oid]]
+        matches = [line for line in lines if line[:2] == ["APPROVAL", oid]]
         result[oid] = False
         try:
             line, = matches
@@ -39,9 +43,9 @@ def memo_checks(text, report, orders):
                                abs(float(x) - y) <= 1e-6 for x, y in zip(line[4:], expected)))
         except (KeyError, TypeError, ValueError, OverflowError):
             pass
-    result["复盘"] = False
+    result["REPLAY"] = False
     try:
-        line, = [line for line in lines if line[:1] == ["复盘"]]
+        line, = [line for line in lines if line[:1] == ["REPLAY"]]
         rows = {(r["window_id"], r["scheme"]): r for r in report["replay_summary"]
                 if r["scenario"] == "base" and r["pov_rate"] == 0.01}
         cb = report["counterfactuals_and_boundaries"]
@@ -49,7 +53,7 @@ def memo_checks(text, report, orders):
                     rows["W02", "unified"]["total_cost_bp"],
                     cb["misuse_all_volume_w01_005pct"]["all_vol_fill_rate_pct"],
                     cb["max_feasible_parent_qty"]["W02_depth_1pct"]]
-        result["复盘"] = (len(line) == 5 and all(
+        result["REPLAY"] = (len(line) == 5 and all(
             math.isclose(float(x), y, rel_tol=0, abs_tol=0.005001)
             for x, y in zip(line[1:], expected)))
     except (KeyError, TypeError, ValueError, OverflowError):

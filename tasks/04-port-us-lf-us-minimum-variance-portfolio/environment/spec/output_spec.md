@@ -1,20 +1,20 @@
-# 提交格式与接口规范
+# Submission format and interfaces
 
-最终代码提交至 `/app/submission/`，提交目录与运行接口须满足以下全部要求：
+Submit your final code in `/app/submission/`. The submission directory and runtime interfaces must meet all requirements below.
 
-## 提交目录合规要求
+## Submission directory
 
-- 目录本身及内部所有文件和子目录均不得为符号链接，仅允许常规文件，校验时忽略 `__pycache__` 目录。
-- 必须包含 `cov_estimator.py` 与 `portfolio_builder.py`，可按需附带其他辅助模块。
-- 允许的文件扩展名仅限 `.py`、`.json`、`.txt`、`.md`。
-- 文件总数不超过 `64` 个，总大小不超过 `10 MiB`，即 `10,485,760` 字节。
-- 相同输入须产生相同结果；若使用随机数，须在代码内部固定随机种子。
+- Neither the submission directory nor any file or subdirectory within it may be a symbolic link. Only regular files are allowed. The verifier ignores `__pycache__` directories.
+- The submission must include `cov_estimator.py` and `portfolio_builder.py`. You may include helper modules.
+- The only allowed file extensions are `.py`, `.json`, `.txt`, and `.md`.
+- Submit at most `64` files totaling no more than `10 MiB` (`10,485,760` bytes).
+- Identical inputs must produce identical results. If you use random numbers, set a fixed seed in your code.
 
-## 接口签名与参数结构
+## Interface signatures and parameters
 
 ### 1. `/app/submission/cov_estimator.py`
 
-必须定义类 `CovarianceEstimator` 并实现 `fit_and_estimate` 方法：
+Define the `CovarianceEstimator` class and implement its `fit_and_estimate` method.
 
 ```python
 class CovarianceEstimator:
@@ -27,11 +27,11 @@ class CovarianceEstimator:
         ...
 ```
 
-其中 `history` 为截至 `day_id` 的只读 `HistoryView` 对象，属性与方法见 `data_dictionary.md`；`day_id` 为当前决策日序号 `t`，`universe_ids` 为有序股票编号列表。返回值结构由候选程序自行定义，原样传入同日的 `generate_weights`。
+`history` contains data through `day_id`, inclusive, in a read-only `HistoryView`. See `data_dictionary.md` for its attributes and methods. `day_id` is the current decision day `t`, and `universe_ids` is the ordered list of stock IDs. You define the structure of the returned dictionary. The engine passes it unchanged to `generate_weights` on the same day.
 
 ### 2. `/app/submission/portfolio_builder.py`
 
-必须定义类 `PortfolioBuilder` 并实现 `generate_weights` 方法：
+Define the `PortfolioBuilder` class and implement its `generate_weights` method.
 
 ```python
 class PortfolioBuilder:
@@ -44,22 +44,22 @@ class PortfolioBuilder:
         ...
 ```
 
-`state` 字典包含以下四个键：
+The `state` dictionary contains four keys.
 
-| 键 | 类型 | 说明 |
+| Key | Type | Description |
 | --- | --- | --- |
-| `day_id` | `int` | 当前决策日序号 `t` |
-| `prev_weights` | `dict[str, float]` | 上一交易日收盘执行后的实际持仓权重 |
-| `status` | `dict[str, str]` | 决策日 `t` 各股票的状态字符串 |
-| `adv20` | `dict[str, float]` | 决策日 `t` 各股票的过去 20 日有效日均美元成交额 |
+| `day_id` | `int` | Current decision day `t` |
+| `prev_weights` | `dict[str, float]` | Actual weights at the close of decision day `t`, after execution of the previous decision. All weights start at zero on the first decision day. |
+| `status` | `dict[str, str]` | Status of each stock on decision day `t` |
+| `adv20` | `dict[str, float]` | As of decision day `t`, each stock's average daily dollar volume over valid days in the trailing 20 trading days |
 
-`constraints` 字典由回测引擎运行时下发，数值与 `/app/framework/contract.json` 一致，包含 `mode`、`max_abs_weight`、`gross_exposure_target`、`net_exposure_min`、`net_exposure_max`、`min_adv20_usd`、`tc_bps_one_way`、`short_borrow_bps_annual`、`max_annual_turnover_one_way`、`weight_sum_tol`、`bound_tol`、`net_tol`、`adv_window`。
+The backtest engine supplies the `constraints` dictionary at runtime. Its values match those in `/app/framework/contract.json`. The keys are `mode`, `max_abs_weight`, `gross_exposure_target`, `net_exposure_min`, `net_exposure_max`, `min_adv20_usd`, `tc_bps_one_way`, `short_borrow_bps_annual`, `max_annual_turnover_one_way`, `weight_sum_tol`, `bound_tol`, `net_tol`, and `adv_window`.
 
-返回值必须为 `dict[str, float]`，键为 `universe_ids` 中的股票编号，值为有限浮点数；未出现的标的按 `0.0` 处理。隔离回放进程通过 JSON 协议回传权重，因此返回值不能包含 `NaN`/`Inf`，且单日响应体不得超过 `1 MiB`。
+Return a `dict[str, float]` mapping stock IDs from `universe_ids` to finite floating-point weights. The engine assigns `0.0` to omitted stocks. The isolated replay process sends the weights as JSON. The result must contain no `NaN` or `Inf` values, and each day's response body must be at most `1 MiB`.
 
-## 最小合法示例
+## Minimal valid example
 
-`/app/starter/` 提供了可运行的等权模板，核心接口结构如下：
+`/app/starter/` provides a runnable equal-weight template with the following core interfaces.
 
 ```python
 # cov_estimator.py

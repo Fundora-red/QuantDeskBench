@@ -4,7 +4,7 @@ artifacts = ["/app/submission"]
 [task]
 name = "quantdeskbench/04-port-us-lf-us-minimum-variance-portfolio"
 version = "0.1.0"
-description = "US Minimum Variance Portfolio · 美股最小方差组合"
+description = "Estimate risk and construct a constrained minimum-variance portfolio of US equities."
 keywords = ["finance", "quantitative-research", "04-port-us-lf-us-minimum-variance-portfolio"]
 
 [metadata]

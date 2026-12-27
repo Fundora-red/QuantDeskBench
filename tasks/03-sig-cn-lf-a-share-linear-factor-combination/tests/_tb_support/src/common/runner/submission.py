@@ -1,10 +1,11 @@
-"""从可信评分进程启动低权限提交，标准流可用于逐行 JSON IPC。
+"""Launch a low-privilege submission from a trusted grader with line-based JSON IPC.
 
-调用方预先创建独立的输出目录，设为 SUBMISSION_UID:SUBMISSION_GID、0700，
-并保证其他路径下的现有文件对提交用户不可写。评分资产放在 root 专用目录，
-运行依赖和输入保持只读，评分容器断网且不提供评分服务的套接字。
-ABI 1 的 truncate 与各 ABI 的元数据操作受 POSIX 权限约束。ABI 1 下的
-文件链接与重命名需在同一父目录内进行。不同提交应各用独立的评分容器。
+The caller must create a dedicated output directory owned by SUBMISSION_UID:SUBMISSION_GID
+with mode 0700. The submission user must not be able to modify existing files outside that directory.
+Keep grading assets in a root-only directory and dependencies and inputs read-only.
+Use a separate container per submission with no network or grading service sockets.
+POSIX permissions govern truncate on ABI 1 and metadata operations on all ABIs.
+On ABI 1, links and renames must stay within the same parent directory.
 """
 
 from __future__ import annotations
@@ -72,7 +73,7 @@ _OUTPUT = _READ | _WRITE_FILE | _REMOVE_DIR | _REMOVE_FILE | _MAKE_DIR | _MAKE_R
 
 
 class SubmissionLaunchError(RuntimeError):
-    """评分环境无法建立隔离或启动指定程序。"""
+    """The grader could not isolate or launch the specified program."""
 
 
 class _PathBeneath(ctypes.Structure):
@@ -93,12 +94,14 @@ def popen_submission(
     text: bool = False,
     threads: int = 1,
 ) -> subprocess.Popen:
-    """返回已完成降权并 exec 的 Popen，由调用方负责超时、回收和评分。
+    """Return a Popen instance after dropping privileges and calling exec.
 
-    路径参数由可信评分器指定。runtime_paths 可加入可信 IPC 入口或额外依赖。
-    输出目录支持普通文件和子目录。标准流使用 PIPE 或 DEVNULL，stderr 也可
-    以合并到 stdout。
-    独立状态管道报告隔离和 exec 错误，提交的退出码保留给调用方。
+    The caller handles timeouts, process cleanup, and scoring. The trusted
+    grader supplies paths. Use runtime_paths for trusted IPC entry points or
+    extra dependencies. The output directory supports regular files and subdirectories.
+    Use PIPE or DEVNULL for standard streams. stderr can also go to stdout.
+    A separate pipe reports isolation and exec errors so the caller receives
+    the submission's exit code.
     """
     if isinstance(command, (str, Path)) or not command:
         raise ValueError("command must be a nonempty argument sequence")

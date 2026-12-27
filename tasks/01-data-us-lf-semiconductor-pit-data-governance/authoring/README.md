@@ -1,36 +1,43 @@
-# 半导体财报 XBRL 治理、时点重建与经营预测 · 设计说明
+# Design notes on semiconductor XBRL data governance, point-in-time reconstruction, and revenue forecasting
 
-## 设计
+## Task design
 
-请按披露时间整理季度财报，预测下一财季的营收分布。毛利率信息须从原文提取，毛利率预测可选。
+Organize quarterly financial reports by disclosure time and forecast the distribution of revenue for the next fiscal quarter. You must extract gross margins from the source documents. Forecasting gross margins is optional.
 
-任务只划分公开训练期（2015—2021 年）与测试期（2022—2025 年），按信息可用时间切分。公开训练期内部可滚动验证。公告以发布日、申报以 filed 日的美国东部时间日末生效。原文是去除导航、脚本和无关网页元素的公司 IR 公告正文，申报直接取自公司投资者关系网站发布的 XBRL 附件包，保留完整实例字节。SEC Companyfacts 仅供作者构造核对数据。端到端接口只能获得待预测主体，标准化财务数据则通过独立的研究预测接口单独传入。公司按申报主体编码，保留正文中的公司信息，防范按历史事件查表。原题公开财历和历史实绩覆盖的公司财季只作可见历史，不计入测试目标。
+The task has two periods, split by information availability. You may run rolling validation within the public training period (2015–2021). The test period covers 2022–2025. Releases become available at the end of the publication date and filings at the end of the filing date, both in US Eastern Time.
 
-## 数据分布
+The source material includes corporate investor relations releases stripped of navigation, scripts, and unrelated web content. Filings come directly from the XBRL attachment packages on companies' investor relations sites, with the original instance documents preserved byte for byte. Only the task authors use SEC Companyfacts to construct reference data for verification.
 
-训练期有 116 份完整申报（87 份 10-Q、29 份 10-K），其中独立 XML 63 份、内嵌 HTML 53 份，另有 158 份不同公告正文。测试期有 93 份内嵌 HTML 申报（72 份 10-Q、21 份 10-K）和 116 份不同公告正文。两期共 7 个申报主体有完整 XBRL 文件。相同公司发生注册主体变化时分别保留。只取得公告正文的主体可提供披露信息，不补造财务实绩。
+The end-to-end interface receives only issuer IDs in its target list. A separate research interface receives standardized financial data for forecasting. To deter historical event lookups, the dataset assigns codes by filing entity while retaining company information in the release text. Issuer-quarters covered by the original task's public fiscal calendar and historical results remain visible as history but are excluded from test targets.
 
-训练期可配对 57 个营收事件。测试期有 6 个主体、42 个公司财季、43 个营收事件，含 1 次正式数值修订。毛利率覆盖 5 个主体、25 个公司财季。2 个事件低于指引中值，0 个低于下限。
+## Data distribution
 
-## 解题思路
+The training set contains 116 complete filings (87 10-Qs and 29 10-Ks) and 158 distinct releases. Of the filings, 63 are standalone XML documents and 53 are HTML documents with Inline XBRL. The test set contains 93 Inline XBRL HTML filings (72 10-Qs and 21 10-Ks) and 116 distinct releases. Across both periods, 7 issuers have complete XBRL documents. A change of registrant creates a separate entity even for the same company. Issuers with releases alone can contribute disclosures. No actual results are imputed for them.
 
-按原始标签和期间优先级恢复逐申报版本，计算可用的单季值、毛利率、自由现金流和 TTM。修正只影响生效后的面板。以首次正式合并申报可确认的结果作为兑现标签。毛利率分别使用 GAAP 及已公开的 Non-GAAP 调节表百分数。每个指引事件保留可见数据，预测函数用已兑现样本拟合，输入不包含未来实绩。公司历史较短时，向行业经验分布收缩。参考实现比较营收中值基准、总体中位数、公司行业收缩、岭回归、财务特征树模型及同行与文本增量。
+In training, 57 revenue guidance events can be matched to actual results. The test set covers 6 issuers, 42 issuer-quarters, and 43 revenue guidance events, including 1 formal revision to the figures. Gross margins cover 5 issuers and 25 issuer-quarters. Actual revenue fell below the guidance midpoint in 2 events and below the lower bound in 0 events.
 
-## 评价
+## Reference approach
 
-| 项目 | 分值 | 核对方法 |
+Reconstruct each filing version using the original tags and period precedence. Calculate single-quarter figures, gross margins, free cash flow, and trailing twelve-month (TTM) revenue where available. Corrections affect the panel only from their effective time onward. Use the first official consolidated filing that confirms the actual results to establish the labels. Use GAAP gross margins and the percentages reported in public non-GAAP reconciliations for their respective reporting bases.
+
+For each guidance event, retain only the data available at the time. Fit the forecast model on observations with known outcomes and exclude future results from its inputs. For issuers with short histories, shrink estimates toward the industry's empirical distribution. The reference implementation compares the revenue guidance midpoint, the pooled median, issuer-to-industry shrinkage, ridge regression, and a tree model using financial features. It also assesses the incremental value of peer and text features.
+
+## Scoring
+
+| Component | Points | Evaluation |
 | --- | ---: | --- |
-| 事实抽取 | 14 | 以来源、口径和指标定位，比较归属及数值 |
-| 口径与单位 | 8 | 对照原始标签、期间、标准单位和指引口径 |
-| 派生计算 | 9 | 对照单季、余额、毛利率、自由现金流及 TTM |
-| 指引版本 | 9 | 前序来源、修订值、撤回状态和生效时间 |
-| PIT | 15 | 按披露前缀对照版本来源、可见时点和面板 |
-| 异常 | 5 | 宏平均与微平均 F1 等权合成并乘去重比例 |
-| 营收 P50 | 20 | 相对最新指引中值归一化绝对误差 |
-| 营收 P10、P90 | 12、8 | 分别使用 0.1 和 0.9 分位损失 |
+| Fact extraction | 14 | Match by source, reporting basis or period span, and metric. Check issuer, fiscal period, and values. |
+| Reporting basis and units | 8 | Check original tags, periods, standard units, and guidance basis. |
+| Derived metrics | 9 | Check single-quarter figures, balances, gross margins, free cash flow, and TTM revenue. |
+| Guidance versions | 9 | Check the preceding source, revised figures, withdrawal status, and effective time. |
+| Point-in-time (PIT) accuracy | 15 | At each disclosure point, check version sources, availability times, and the panel against the disclosures available strictly before the cutoff. |
+| Anomaly detection | 5 | Average macro and micro F1 with equal weights, then multiply by the fraction of submitted records with unique keys. |
+| Revenue P50 | 20 | Absolute error divided by the latest guidance midpoint. |
+| Revenue P10 and P90 | 12 and 8 | Quantile loss at 0.1 and 0.9, respectively. |
 
-- **数据工程容差**：工程数值允许百万分之一绝对误差或千万分之一相对误差，超出后连续衰减。毛利率在事实抽取、Non-GAAP 调节表与指引抽取中独立核验，预测部分只评价营收。
-- **总分**由数据处理与时点准确性（60%）和营收预测（40%）组成。
-- **营收预测**分两次评测。使用自建表的结果占预测分的 60%，使用标准表的结果占 40%。
-- **预测双基准计分**：每个预测目标分层计算正向改善。入门层（占 30%）相对于公司原始业绩指引计算改善（单点指引上下限按 ±4% 展开，Emax 半分点 0.35）；进阶层（占 70%）相对于当时可见历史的因果全局经验分位数基准计算改善（Emax 半分点 0.15，且需先优于原始指引方可计分）。两套尺度均取公开训练期 2018—2021 年滚动基线损失均值并固定不变。
-- **汇总与覆盖惩罚**：按口径、事件、财季、公司依次平均；缺报按 -0.25 计入且保留分母，多报按精确率扣分。公司均值与下四分位改善经 Emax 映射后按 80% 与 20% 合成，再乘以覆盖率与精确率。未优于原始指引得 0 分，正向相对改善连续计分。评分参数不根据模型排名选取。
+- **Data engineering tolerances** allow an absolute error of 1e-6 or a relative error of 1e-7. Credit decreases continuously beyond the tolerance. The grader checks gross margins separately in financial facts, non-GAAP reconciliations, and guidance. Only revenue counts toward the forecast score.
+- **Overall score** combines data processing and PIT accuracy (60%) with revenue forecasting (40%).
+- **Revenue forecasts** are evaluated twice. Forecasts from your own tables contribute 60% of the forecast score and those from standardized tables contribute 40%.
+- **Two benchmarks** reward positive improvements for each forecast target. The first tier (30%) compares forecasts with the company's original guidance. For point guidance, the bounds are ±4% around the point estimate. An improvement of 0.35 earns half the maximum Emax score. The second tier (70%) compares forecasts with pooled empirical quantiles based only on history available at the forecast time. Here, an improvement of 0.15 earns half the maximum Emax score. This tier awards credit only if the forecast also beats the original guidance. Both tiers use fixed scales based on their respective mean rolling baseline losses in the 2018–2021 portion of the public training period.
+- **Aggregation and coverage penalties** apply in stages. Average improvements across reporting bases, then events, fiscal quarters, and issuers. Missing forecasts count as -0.25 and remain in the denominator. Extra forecasts reduce precision. Apply Emax separately to the mean and lower quartile of issuer improvements, weight the results by 80% and 20%, respectively, then multiply by coverage and precision. Failure to beat the original guidance earns 0 points. Positive relative improvements earn credit on a continuous scale. Model rankings do not determine scoring parameters.
+- **Runtime configuration note:** `instruction.md` retains the original task's development budget (up to 2 CPUs and 4 GiB of memory, potentially dropping to 2 GiB when invoking submission interfaces) and per-call limits, whereas the current Harbor `task.toml` allocates 4 CPUs and 8192 MiB of memory to the environment and verifier containers.

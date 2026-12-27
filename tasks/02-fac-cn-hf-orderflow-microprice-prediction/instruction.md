@@ -1,135 +1,141 @@
-# A 股订单流与未来 6 秒微观价格收益率预测
+# A-share order flow and 6-second microprice return prediction
 
-使用当前及此前收到的深市盘口快照和逐笔订单流，在线预测**未来 6 秒一档量加权微观价格（Microprice）的收益率**，单位为基点（bps）。特征、模型、在线状态、验证和消融方案由你决定。评分器在隔离环境中逐步回放新的交易日。
+Predict the **return on the queue-weighted top-of-book microprice over the next 6 seconds** in real time. Use only order book snapshots and tick-by-tick order flow received so far from the Shenzhen Stock Exchange. Express returns in basis points (bps). Choose your own features, model, online state, validation strategy, and ablation experiments. The grader replays new trading days one observation at a time in an isolated environment.
 
-## 数据与时间边界
+## Data and time boundaries
 
-每个 JSON 文件记录一只股票在一个交易日内的数据，下文称为一个“证券日”。公开数据位于只读目录 `/data/input_files/`。
+Each JSON file in `train/` or `validation/` covers one stock on one trading day, called a **security-day**. Public data is available in the read-only directory `/data/input_files/`.
 
-| 路径 | 内容 |
+| Path | Contents |
 |---|---|
-| `train/` | 25 只深市股票，14 个交易日，共 350 个证券日 |
-| `validation/` | 同一批股票随后 4 个交易日。剔除 1 个没有有效标签的证券日后，共 99 个有效证券日 |
-| `scoring.json` | 固定基准模型、误差下限及评分曲线参数 |
+| `train/` | 25 Shenzhen-listed stocks over 14 trading days, totaling 350 security-days |
+| `validation/` | The same stocks over the next 4 trading days. Excluding 1 security-day with no valid labels leaves 99 valid security-days. |
+| `scoring.json` | Fixed baseline model, error floor, and scoring curve parameters |
 
-请核对实际挂载的 JSON 文件数、非空标签数和没有有效标签的文件数，并将结果写入 `research.md`。以实际可读的文件为准。
+Count the mounted JSON files, non-null labels, and files with no valid labels. Record the counts in `research.md`. Use the files you can actually read as the source of truth.
 
-### 测试范围
+### Test scope
 
-- 测试集分为训练集中出现过的股票（`seen`）和未出现的股票（`unseen`）。股票池仅按训练期信息分层选定，测试期保留全部选定股票。
-- 测试日期、时长、股票数和各组样本数均不披露。公开数据的规模不代表测试范围。
-- 若因停牌或全程涨跌停导致盘口始终单边，且采样窗口内没有有效标签，该证券日不计入平均误差。只要部分时段恢复双边报价并产生有效标签，就照常评分。
+- The test set includes stocks present in training (`seen`) and stocks absent from training (`unseen`). The universe is selected by stratified sampling using only training-period information. All selected stocks remain in the test universe.
+- Test dates, duration, stock counts, and sample counts by group are undisclosed. The size of the public data does not indicate the scope of the test.
+- A trading suspension or a full day at the upper or lower price limit can leave the book one-sided throughout the day. In that case, the grader excludes the security-day from mean error if the sampling windows contain no valid labels. If two-sided quotes resume even briefly and yield valid labels, the grader scores the security-day as usual.
 
-### 时间窗口与标签
+### Time windows and labels
 
-深市 Level-2 盘口快照的基础发布周期为 3 秒，预测跨度为两个周期。每个交易日取以下两个连续竞价窗口，共 40 分钟。
+The Shenzhen Stock Exchange publishes Level-2 order book snapshots on a nominal 3-second cycle. The prediction horizon spans two cycles. We sample two windows of continuous trading per day, totaling 40 minutes.
 
-| 北京时间 | 自当日零点起的毫秒数 |
+| Beijing time | Milliseconds since midnight |
 |---|---|
 | `11:10–11:30` | `40,200,000–41,400,000` |
 | `14:37–14:57` | `52,620,000–53,820,000` |
 
-当前时点和 6 秒后的价格都只使用截至各自时点已到达的最新有效双边报价，禁止用后续消息回填。快照超过 `3000 ms`、买量或卖量为零、盘口锁定或交叉时，报价无效。若 6 秒后没有有效报价，或预测跨越窗口或休市边界，标签为 `null`。
+At `t` and `t + 6000 ms`, check the latest snapshot received by that time. If it is invalid, do not substitute an earlier snapshot or backfill from later messages. A snapshot is invalid if it is older than `3000 ms`, either side has a non-positive price or zero size, or the book is locked or crossed (`bid >= ask`). The label is `null` if there is no valid snapshot at `t + 6000 ms` or if `t + 6000 ms >= session_end_ms` (the end of the current window, including a trading break).
 
-一档量加权微观价格（Microprice）及有效 6 秒收益率标签定义为：
+The queue-weighted top-of-book microprice and the valid 6-second return label are defined as follows.
 - `microprice(t) = (bid(t) × ask_size(t) + ask(t) × bid_size(t)) / (bid_size(t) + ask_size(t))`
-- `label(t) = 10000 × (microprice(t + 6000 ms) / microprice(t) − 1)`（单位 bps）
+- `label(t) = 10000 × (microprice(t + 6000 ms) / microprice(t) − 1)` (bps)
 
-### 数据使用限制
+### Data use restrictions
 
-- 仅用训练集拟合最终参数。验证集是公开开发集，可不限次数用于方法选择、超参数调整和消融实验。禁止将验证标签或逐样本答案写入提交文件。
-- 禁止直接访问测试集。在线回放时只能用当天该股票已收到的观测更新状态。评分器不返回测试标签或分数。
+- Fit final model parameters using only the training set. The validation set is a public development set. You may use it an unlimited number of times for method selection, hyperparameter tuning, and ablation studies. Do not include validation labels or per-sample answers in any submission file.
+- You must not access the test set directly. During online replay, update state using only observations received so far for that stock on that day. The grader returns no test labels or scores.
 
-### 输入字段与在线可见性
+### Input fields and online visibility
 
-公开文件使用匿名标识，不提供真实股票代码和自然日期。
+Public files use anonymous identifiers and omit actual stock codes and calendar dates.
 
-| 顶层字段 | 含义 |
+| Top-level field | Meaning |
 |---|---|
-| `session_id` | 当前证券日的唯一标识 |
-| `security_id` | 跨日不变的股票编号，可在训练集内按股票划分验证集 |
-| `day_index` | 交易日序号，可按完整交易日划分训练与验证区间，并排除边界重叠样本 |
-| `group` | 公开数据均为 `seen` |
-| `observations`、`labels` | 按下标一一对应的观测和标签。标签为基点数或 `null` |
-| `excluded_labels` | 值为 `null` 的标签数量 |
+| `session_id` | Unique identifier for the security-day |
+| `security_id` | Stock identifier that stays fixed across days. You may use it to hold out stocks for validation within the training set. |
+| `day_index` | Trading-day index. You may use it to split training and validation periods by whole trading days and exclude samples that overlap the split boundary. |
+| `group` | Always `seen` in the public data |
+| `observations`, `labels` | Observations and labels paired by index. Each label is a return in basis points or `null`. |
+| `excluded_labels` | Number of `null` labels |
 
-每条 `observation` 的完整字段如下：
+Each `observation` contains the following fields.
 
-| 字段 | 类型 | 含义 |
+| Field | Type | Meaning |
 |---|---|---|
-| `ts_ms` | int | 当前整秒的日内毫秒时间 |
-| `session_end_ms` | int | 当前连续竞价区间的右边界，标签不得跨越该边界 |
-| `book` | dict | 买一价 `bid`、卖一价 `ask`（元）和对应挂单量 `bid_size`、`ask_size`（股） |
-| `quote_age_ms` | int | 当前时刻距最近盘口快照的毫秒数 |
-| `events` | list[dict] | 当前已到达且尚未在此前有效观测中交付的事件 |
+| `ts_ms` | int | Milliseconds since midnight at the current whole second |
+| `session_end_ms` | int | Right boundary of the current continuous trading session. Labels must stay strictly within the session (`t + 6000 ms < session_end_ms`). |
+| `book` | dict | Best bid `bid` and best ask `ask` in yuan, with corresponding queue sizes `bid_size` and `ask_size` in shares |
+| `quote_age_ms` | int | Milliseconds since the most recent order book snapshot |
+| `events` | list[dict] | Events received so far that were not delivered in any previous valid observation |
 
-事件按北京时间日内毫秒数 `ts_ms` 排序。同毫秒内，逐笔事件排在快照之前，按证券日内递增的 `seq` 确定顺序。每条事件还包含 `kind`。
+Events are sorted by `ts_ms`, measured in milliseconds since midnight Beijing time. Within the same millisecond, orders, cancellations, and trades precede snapshots. The sequence number `seq` increases strictly within each security-day and gives the exact event order. Each event also has a `kind` field.
 
-- `quote` 表示快照更新，包含 `book` 中的四个报价字段，不能当作新增委托。
-- `order`、`cancel`、`trade` 分别表示新增委托、撤单和成交。均包含 `price`（元）、`qty`（股）和 `side`（`B` 或 `S`）。成交的 `side` 指主动成交方，由买卖委托序号和 `BS标志` 交叉核验。
+- A `quote` is a snapshot update with the four quote fields from `book`. Do not treat it as a new order.
+- `order`, `cancel`, and `trade` denote a new order, a cancellation, and a trade, respectively. Each includes `price` (yuan), `qty` (shares), and `side` (`B` or `S`). For trades, `side` identifies the aggressor, cross-checked against the buy and sell order sequence numbers and the raw exchange buy/sell flag (`BS标志`).
 
-`predict()` 只接收上述 `observation`，不接收文件顶层元数据、labels、未来观测或评分反馈。无效盘口时刻不产生观测，因此相邻观测不保证相隔一秒；6 秒应按 `ts_ms` 判断，不能按数组下标加 6。`null` 标签观测仍会按序回放以更新因果状态，但不计入误差或有效覆盖分母。
+`predict()` receives only the `observation` above. It receives no top-level metadata, labels, future observations, or scoring feedback. Invalid books produce no observations, so consecutive observations may be more than a second apart. Measure the 6-second horizon using `ts_ms`. Do not add 6 to the array index. The grader still replays observations with `null` labels in sequence to update causal state, but excludes them from both the error calculation and the coverage denominator.
 
-模型每证券日初始化一次，午休不会再次调用 `initialize`；模型应按 `session_end_ms` 或时间跳变自行重置窗口状态，不得将午休两端当作连续秒级样本。事件累积在连续竞价区间边界重置，首条有效观测接收该区间内截至当前时刻的累计事件；无效观测间隙的事件可在下一有效观测一并交付。
+The grader initializes the model once per security-day and does not call `initialize` again at the midday break. The model should reset its window state based on `session_end_ms` or time gaps. It must not treat samples across the midday break as consecutive seconds. Event accumulation resets at each continuous trading session boundary. The first valid observation receives all events in that session up to the current time. Events from gaps with invalid books may arrive together in the next valid observation.
 
-模型加载产物时使用 `Path(__file__).resolve().parent / 'weights.json'` 定位提交权重，不要依赖当前工作目录或写死作答容器路径。可写临时工作目录与提交文件目录是不同概念。
+Load the submitted weights from `Path(__file__).resolve().parent / 'weights.json'`. Do not rely on the current working directory or hard-code paths from the development container. The writable temporary working directory is separate from the submission directory.
 
-## 提交接口与运行约束
+## Submission interface and runtime constraints
 
-运行环境默认断网。将全部提交文件放入 `/app/submission`，必须包含 `model.py`、`train.py`、`weights.json`（固定训练产物文件名，须为合法有限数值 JSON）和 `research.md`。
+Network access is disabled by default. Place all submission files in `/app/submission`. Your submission must include `model.py`, `train.py`, `weights.json` (the required filename for the training artifact, which must be valid JSON with finite numeric values), and `research.md`.
 
-- `model.py` 实现 `Model` 类：`initialize(config)` 完成单证券日初始化（`config` 含 `horizon_ms=6000`），`predict(observation)` 返回当前时刻未来 6 秒微观价格收益率预测值（有限浮点数，单位基点，有效预测绝对值须不超过 `1,000,000` 基点）。每证券日内可在当前工作目录读写临时状态（单文件上限 `8 MiB`），证券日之间工作目录完全清空。
-- `train.py` 接受 `--input <训练目录>` 和 `--out <产物文件路径>` 参数，仅从公开训练数据确定性拟合生成训练产物 JSON。正式评分前，评分器会在隔离沙箱中删除原 `weights.json` 并重新执行 `train.py --input /public_train --out weights.json`，核验重建前后模型在公开验证集全部观测上的预测一致性（绝对误差容差 `1e-10`）。
-- **标准库与资源约束**：正式评分的训练重建沙箱与在线回放沙箱**仅提供 Python 3.12 标准库**（不提供任何第三方库、网络、子进程或宿主机文件系统，固定 `PYTHONHASHSEED=0`）。训练重建限时 `600` 秒；在线回放单条消息限时 `2` 秒，单进程累计 CPU 上限 `300` 秒、虚拟地址空间上限 `1 GiB`。预测返回非有限数、超界、异常退出或超时均按 `0.0` 基点回退，并相应扣除有效预测覆盖率得分。
-- **文件限制**。只接受 `.py`、`.json`、`.jsonl`、`.md`、`.txt` 普通文件。最多 128 个文件，合计不超过 8 MiB。禁止符号链接、硬链接和特殊文件。自动生成的 `__pycache__` 不执行，但计入总大小。提交前请清理临时文件。
-- **研究记录**。在 `research.md` 中说明微观结构假设、时间边界检查、验证和消融结果。可附 JSON 或 JSONL 实验记录。记录仅供核查，不经大模型主观评分。实验轮数和命令调用次数不设下限，可在预算内提交最佳有效方案。
+- `model.py` must implement the `Model` class. `initialize(config)` initializes the model for one security-day (`config` includes `horizon_ms=6000`). `predict(observation)` returns the predicted microprice return over the next 6 seconds as a finite float in basis points. A valid prediction must have an absolute value of at most `1,000,000` basis points. You may read and write temporary state in the current working directory during each security-day (up to `8 MiB` per file). The grader clears the directory completely between security-days.
+- `train.py` must accept `--input <training-directory>` and `--out <artifact-path>` and deterministically fit and write the JSON artifact using only public training data. Before official scoring, the grader removes the original `weights.json` in an isolated sandbox and reruns `train.py --input /public_train --out weights.json`. It checks that predictions before and after the rebuild agree on every public validation observation within an absolute tolerance of `1e-10`.
+- **Standard library and resource limits.** The official training rebuild and online replay sandboxes provide **only the Python 3.12 standard library**. They disable third-party packages, networking, subprocesses, and host file system access and set `PYTHONHASHSEED=0`. The training rebuild has a `600`-second limit. Online replay allows `2` seconds per prediction message. Each process has a cumulative CPU time limit of `300` seconds and a virtual address space limit of `1 GiB`. For nonfinite or out-of-range predictions, abnormal exits, or timeouts, the grader substitutes `0.0` basis points and reduces valid prediction coverage accordingly.
+- **File limits.** Only regular `.py`, `.json`, `.jsonl`, `.md`, and `.txt` files are accepted. Submit at most 128 files totaling at most 8 MiB. Symbolic links, hard links, and special files are prohibited. The grader skips execution of automatically generated `__pycache__` files but counts them toward the total size. Remove temporary files before submitting.
+- **Research notes.** In `research.md`, describe your market microstructure hypotheses, time boundary checks, validation results, and ablation results. You may attach JSON or JSONL experiment logs. These records are for verification only and receive no subjective LLM score. There is no minimum number of experiments or command invocations. Submit your best valid solution within budget.
 
-公开自检命令（最终修改完成后，必须对最终提交目录运行完整检查，不使用 `--skip-rebuild`；检查目录规范、训练重建预测一致性及验证集效果）：
+After your final edits, you must run the full public check on the submission directory without `--skip-rebuild`. It checks the directory structure, prediction consistency after retraining, and validation performance.
+
 `python /opt/orderflow/public_check.py /app/submission --train /data/input_files/train --validation /data/input_files/validation`
-（注：`public_check.py` 在作答容器内运行用户代码以便排错，并非安全隔离沙箱；Python `-I -B` 启动不代表完整复现正式评分的依赖、系统调用和资源隔离。）
 
-检查退出码、`rebuild_check` 和 `warnings`。`status=ok` 仅表示工程检查通过。没有有效标签的证券日仍须检查预测重建一致性，但不计入误差。
+`public_check.py` runs user code in the development container for debugging and provides no secure sandbox. Starting Python with `-I -B` does not fully reproduce the official grader's dependency, system call, or resource restrictions.
 
-查看 `coverage`、`mean_gain_vs_baseline`、`mapped_prediction_diagnostic` 和 `q25_gain_vs_baseline_diagnostic`。验证集只包含训练集中出现过的股票，因此诊断分数无法代表两组股票的正式成绩。
+Check the exit code, `rebuild_check`, and `warnings`. A result of `status=ok` means only that the engineering checks passed. Security-days with no valid labels still require a prediction consistency check after the rebuild but do not contribute to the error.
 
-修改代码或权重后须重新检查，并在 `research.md` 记录最终结果和方法局限。
+Review `coverage`, `mean_gain_vs_baseline`, `mapped_prediction_diagnostic`, and `q25_gain_vs_baseline_diagnostic`. Validation covers only stocks seen in training, so these diagnostics cannot represent the official score across both groups.
 
-建议利用顶层 `day_index` 与 `security_id` 在训练数据内部进行完整交易日时序留出与跨证券留出诊断，检查时间间隔、午休边界、状态重置、价格/Tick 尺度与异常回退；不得为诊断访问测试数据。
+Rerun the check after changing code or weights. Record the final results and limitations of your method in `research.md`.
 
-## 评分
+We recommend two checks within the training set. Use the top-level `day_index` to hold out whole trading days chronologically and `security_id` to hold out stocks. Check time gaps, the midday break, state resets, price and tick scales, and fallback behavior on errors. You must not access test data for diagnostics.
 
-总分 `reward` 介于 0 和 1 之间，由两部分组成。
-1. **有效预测覆盖率（10%）**：测试集全部有效标签样本中合法有效预测的比例 `0.10 × coverage`（`coverage = valid_n / total_n`）。
-2. **测试期预测误差改善（90%）**：计算模型相对固定基准的均方误差改善幅度 `G`，得分为 `0.90 × S(G)`。
+## Scoring
 
-评分器按预先公布的误差规则，在公开开发集上从 `zero`、`imbalance`、`ridge`、`tick_wls_ridge` 和 `orderflow_state_ridge` 中选定基准。测试期间基准固定不变。
+The total score `reward` ranges from 0 to 1 and has two components.
+1. **Valid prediction coverage (10%).** The score is `0.10 × coverage`, where `coverage = valid_n / total_n` is the fraction of test samples with valid labels that receive valid predictions.
+2. **Test prediction error reduction (90%).** The grader computes the relative reduction in mean squared error `G` against a fixed baseline and awards `0.90 × S(G)`.
 
-对每个有效证券日 $d$，记候选模型均方误差为 $M_d$、基准模型均方误差为 $B_d$，误差尺度下限为 $\epsilon > 0$（仅由公开训练集确定并披露于 `/data/input_files/scoring.json` 的 `gain_epsilon`），定义单证券日相对误差改善：
+Using a preannounced error criterion on the public development set, the grader selects a baseline from `zero`, `imbalance`, `ridge`, `tick_wls_ridge`, and `orderflow_state_ridge`. The baseline stays fixed throughout testing.
+
+For each valid security-day $d$, let $M_d$ and $B_d$ be the candidate and baseline mean squared errors, respectively. The error floor $\epsilon > 0$ is determined solely from public training data and published in `/data/input_files/scoring.json` as `gain_epsilon`. The relative error reduction for that security-day is
+
 `gain_d = (B_d − M_d) / max(B_d, gain_epsilon)`
 
-组内证券日等权，训练集中出现过的股票（`seen`）与未出现的股票（`unseen`）在测试期新交易日上各占一半权重：
+Security-days carry equal weight within each group. On new trading days in the test period, stocks present in training (`seen`) and those absent from training (`unseen`) each account for half of the overall gain.
+
 - `G_seen = mean(gain_d for d in seen)`
 - `G_unseen = mean(gain_d for d in unseen)`
 - `G = 0.5 × G_seen + 0.5 × G_unseen`
 
-研究分映射函数 `S(G)` 采用在连接点一阶导数连续、当 `G > 0` 时严格递增的低端二次—中段线性—高端平滑渐近曲线（参数 `0 < A < B`、`0 < a < b < 1`、`tau > 0` 按固定评分标准设置并披露于 `/data/input_files/scoring.json` 的 `reward_curve`）：
-- `G <= 0`：`S(G) = 0`
-- `0 < G < A`：`S(G) = a × (G / A)^2`
-- `A <= G <= B`：`S(G) = a + (b − a) × (G − A) / (B − A)`
-- `G > B`：`S(G) = b + (1 − b) × (1 − exp(−(G − B) / tau))`
+The prediction score function `S(G)` has a quadratic lower segment, a linear middle segment, and a smooth asymptotic upper segment. Its first derivative is continuous at the joins, and the function is strictly increasing for `G > 0`. The fixed scoring parameters satisfy `0 < A < B`, `0 < a < b < 1`, and `tau > 0`. They appear in `/data/input_files/scoring.json` under `reward_curve`.
 
-当前固定标准：`A = 0.038147944272059545`、`B = 0.11444383281617863`、`a = 0.15`、`b = 0.75`、`tau = 0.03178995356004962`。实际 `G` 不做缩放；覆盖率为 1 时，改善约 9%、12%、15% 分别对应总分约 0.60、0.81、0.93。
+- For `G <= 0`, `S(G) = 0`
+- For `0 < G < A`, `S(G) = a × (G / A)^2`
+- For `A <= G <= B`, `S(G) = a + (b − a) × (G − A) / (B − A)`
+- For `G > B`, `S(G) = b + (1 − b) × (1 − exp(−(G − B) / tau))`
 
-最终总分复算公式为：
+The current fixed parameters are `A = 0.038147944272059545`, `B = 0.11444383281617863`, `a = 0.15`, `b = 0.75`, and `tau = 0.03178995356004962`. The grader uses `G` without rescaling. At coverage of 1, gains of about 9%, 12%, and 15% yield total scores of approximately 0.60, 0.81, and 0.93, respectively.
+
+The grader computes the total score as follows.
+
 `reward = 0.10 × coverage + 0.90 × S(G)`
 
-当 `G > 0` 且覆盖率相同时，预测误差改善 `G` 越大，总分严格越高。跨证券日下四分位数 `q25`、弱组均值、方向一致率及未扣费代理信号指标仅作为评分端辅助诊断报告，不独立加减分。
+For `G > 0` at equal coverage, a larger error reduction `G` yields a strictly higher score. The grader reports the lower quartile across security-days (`q25`), the weaker group's mean, directional accuracy, and pre-cost proxy signal metrics as diagnostics only. They have no independent effect on the score.
 
-最终测试期无查询反馈，候选进程不可读取任何测试数据或评分结果。越权、链接逃逸或重建不一致按无效提交记 `0` 分；若发生环境、镜像或数据完整性校验等基础设施异常，评分器标记评测 `invalid`（退出码非零且不写入 `reward.txt`），不计为模型能力零分。
+The final test provides no query feedback. The candidate process must not read any test data or scoring results. Unauthorized access, escaping the sandbox through links, or inconsistent rebuild predictions invalidate the submission and earn `0` points. If the environment, image, or data integrity checks fail because of an infrastructure problem, the grader marks the evaluation `invalid`, exits with a nonzero code, and writes no `reward.txt`. Such an evaluation does not count as a zero score for model capability.
 
-### 基准与映射复算口径
+### Reproducing the baseline and score mapping
 
-公开自检和正式评分使用同一套参数和回放逻辑。`/data/input_files/scoring.json` 包含 `baseline_name`、`baseline`、`gain_epsilon` 和 `reward_curve`。基准模型和误差下限由公开开发数据确定，评分曲线固定。
+The public check and official grader use the same parameters and replay logic. The file `/data/input_files/scoring.json` contains `baseline_name`, `baseline`, `gain_epsilon`, and `reward_curve`. The public validation set determines the baseline model. Only the public training set determines the error floor. The scoring curve is fixed.
 
-1. 在 `/opt/orderflow/models.py` 中，`models.predict_day(scoring['baseline'], day['observations'])` 按证券日初始化模型，使用所有观测更新状态，包括标签为 `null` 的观测。
-2. 在 `/opt/orderflow/core.py` 中，`core.map_gain(G, scoring['reward_curve'])` 将平均改善幅度 `G` 映射为 `S(G)`。
+1. In `/opt/orderflow/models.py`, `models.predict_day(scoring['baseline'], day['observations'])` initializes the model for each security-day and updates its state on all observations, including those with `null` labels.
+2. In `/opt/orderflow/core.py`, `core.map_gain(G, scoring['reward_curve'])` maps the mean gain `G` to `S(G)`.

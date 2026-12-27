@@ -327,9 +327,14 @@ class ReleaseTests(unittest.TestCase):
 
     def test_prompt_boundaries(self):
         text = (ROOT/'instruction.md').read_text()
-        self.assertIn('公开开发集', text)
-        self.assertNotRegex(text, r'991 个|496 个|495 个|20 个交易日|25 只未见|2026-')
-        self.assertIn('不限次数', text)
+        self.assertIn('public development set', text)
+        self.assertNotRegex(
+            text,
+            r'(?i)(?<!\d)(?:991|496|495)(?!\d)|20\s*个交易日|25\s*只未见|2026-'
+            r'|\b(?:20|twenty)[ -]+trading[ -]+days?\b'
+            r'|\b(?:25|twenty[- ]five)[ -]+(?:previously[ -]+)?unseen\b',
+        )
+        self.assertIn('an unlimited number of times', text)
 
     def test_shadow_reset_and_execution(self):
         state = CausalFeatureState()

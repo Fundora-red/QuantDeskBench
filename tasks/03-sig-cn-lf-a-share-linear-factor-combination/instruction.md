@@ -1,56 +1,56 @@
-# A 股百因子筛选与线性选股
+# A-share stock selection with a linear combination of 100 candidate factors
 
-## 业务背景
+## Background
 
-基于日频匿名股票数据，从 100 个候选因子中做筛选与线性合成，实现每日开盘前输出因子权重的在线选股程序。100 列因子编号跨日固定，存在缺失。程序输出的线性权重交给统一交易器构建只做多股票组合，按未来行情的实际扣费表现考核。
+Build an online stock selection program that screens 100 candidate factors, combines them linearly, and outputs factor weights before each market open. The daily stock data are anonymized. The 100 factor IDs stay fixed across days, and values may be missing. A shared trading engine uses your weights to build a long-only equity portfolio.
 
-## 你的任务
+## Your task
 
-开发并提交 `/app/submission/run.py` 及依赖的模型和本地模块。因子选择、方向与权重、中性化与标准化选项以及滚动更新方式均由你决定。本地回测仅供开发参考，最终只看提交程序在未来行情上的实际运行表现，文字报告不计分。
+Choose the factors, their signs and weights, the neutralization and standardization settings, and how to update the model over time. Local backtests are for development only. Scoring evaluates only the submitted program's performance net of transaction costs on subsequent market data; written reports receive no credit.
 
-## 输入文件
+## Input files
 
-数据目录只读，不得修改：
+The data directories are read-only. Do not modify them.
 
-- `/data/agent/DDDD.parquet`：历史数据，包含 `0001.parquet` 至 `0808.parquet` 共 808 个交易日。每表按 `date, instrument` 唯一，表内证券即当日资格池。
-- `/data/dev-market/`：历史期估值侧表，供本地开发回测使用。
+- `/data/agent/DDDD.parquet` contains historical data from `0001.parquet` through `0808.parquet`, covering 808 trading days. Each table has unique `date, instrument` pairs. The securities in the table form that day's eligible universe.
+- `/data/dev-market/` contains historical valuation tables for local backtests.
 
-每日截面字段均为开盘前可得：
+All fields in each daily cross-section are available before the open.
 
-- `factor1` 至 `factor100`：匿名逐股因子，可有缺失
-- `style_prev_*` / `ind_prev_*`：上一交易日 10 个风格暴露与 32 个行业暴露
-- `prev_open, prev_high, prev_low, prev_close`：上一交易日未复权价格
-- `prev_adj, prev_float_a`：上一交易日累计复权因子和流通 A 股股数
+- `factor1` through `factor100` are anonymous stock-level factors. Values may be missing.
+- `style_prev_*` / `ind_prev_*` give the previous trading day's 10 style and 32 industry exposures.
+- `prev_open, prev_high, prev_low, prev_close` are the previous trading day's unadjusted prices.
+- `prev_adj, prev_float_a` give the previous trading day's cumulative price adjustment factor and number of tradable A-shares, respectively.
 
-时点与标签口径：
+**Data availability and return labels**
 
-- `D` 日截面因子预测 `D` 开盘到 `D+1` 开盘的复权收益。训练模型时只能使用当时已经可以计算的历史收益：`D` 日复权开盘价 `prev_open * prev_adj` 在 `D+1` 表中给出，`D+1` 日的在 `D+2` 表中给出，因此 1 日收益标签最早在 **`D+2` 开盘前**可用，`H` 日收益标签最早在 **`D+H+1` 开盘前**可用。
-- 端点缺价或证券出池会导致标签缺失。原始行情可用于研究与决策，最终线性组合只能使用允许的 142 列因子与风格/行业暴露字段。
-- 历史数据之后，系统逐日推送未来行情的截面路径，程序跨日保持自身状态和持仓，期间不提供额外的收益或评价反馈。
+- Factors on day `D` predict the adjusted return from the open on `D` to the open on `D+1`. Train only on historical returns you can already compute. The adjusted opening price for `D` is `prev_open * prev_adj` in the table for `D+1`. The price for `D+1` appears in the table for `D+2`. The earliest you can use a 1-day return label is **before the open on `D+2`**. For an `H`-day return label, it is **before the open on `D+H+1`**.
+- A missing price at either endpoint or a security leaving the eligible universe can make a label unavailable. You may use raw market data for research and decisions. The final linear combination may use only the 142 permitted factor and style/industry exposure columns.
+- After the historical period, the system sends the path to each new daily cross-section one day at a time. Program state and portfolio positions carry over across days. The system provides no additional return or evaluation feedback during this period.
 
-## 输出要求
+## Output requirements
 
-将入口脚本、模型及依赖的本地模块放在 `/app/submission/`，随交文件通过 `Path(__file__).parent` 定位。运行方式：
+The system invokes `/app/submission/run.py` with the command below. Locate any bundled models or local modules relative to `Path(__file__).parent`.
 
 ```bash
 python -u /app/submission/run.py --history /data/agent
 ```
 
-交互协议：
+**Interaction protocol**
 
-- 每次从 stdin 读取一行当日 Parquet 的绝对路径，向 stdout 输出一行 JSON 并立即 flush。
-- 读到 EOF 后须在 5 秒内以退出码 0 退出，末次输出后不能有多余内容。日志统一写到 stderr。
-- 每行 JSON 恰好包含以下 3 个字段，拒绝额外字段、重复键和布尔系数：
+- Read one absolute path to the day's Parquet file per line from stdin. Write one line of JSON to stdout per input line and flush immediately.
+- On EOF, exit within 5 seconds with exit code 0. Write nothing to stdout after the last response. Send all logs to stderr.
+- Each JSON object must contain exactly the following 3 fields. Extra fields, duplicate keys, and Boolean coefficients are prohibited.
 
 ```json
 {"weights":{"factor3":0.7,"factor19":-0.2,"style_prev_size":0.1},"neutralize":"industry","standardize":true}
 ```
 
-  - `weights`：键限于 100 个匿名因子和 42 个风格/行业暴露列名，未写出的键视为 0，系数须为有限数值且至少一个非零。
-  - `neutralize`：可选 `"none"`、`"industry"`、`"style"` 或 `"both"`。
-  - `standardize`：布尔值。
+  - `weights` maps column names to coefficients. Keys must name one of the 100 anonymous factors or 42 style/industry exposure columns. Omitted coefficients default to 0. All coefficients must be finite numbers, and at least one must be nonzero.
+  - `neutralize` must be one of `"none"`, `"industry"`, `"style"`, or `"both"`.
+  - `standardize` must be a Boolean.
 
-本地开发工具：
+**Local development tools**
 
 ```bash
 cp /app/starter/run.py /app/submission/run.py
@@ -58,43 +58,43 @@ python /app/tools/check_submission.py --submission /app/submission
 python /app/tools/dev_backtest.py --submission /app/submission --split walk_forward --out /app/experiments/run_001
 ```
 
-- `/app/starter/run.py` 为最小可运行模板，`check_submission.py` 检查协议和退出行为。
-- `dev_backtest.py` 使用与正式运行一致的交易和核算核心，支持 `walk_forward`、`continuous` 和 `custom` 三种模式。
-- `/app/tools/factor_utils.py` 提供标签对齐与因子变换辅助函数，如提交代码依赖它需拷入 `/app/submission/`。
+- `/app/starter/run.py` is a minimal working template. `check_submission.py` checks protocol compliance and exit behavior.
+- `dev_backtest.py` uses the same trading and accounting logic as the official evaluation. It supports `walk_forward`, `continuous`, and `custom` modes.
+- `/app/tools/factor_utils.py` provides helper functions for label alignment and factor transformations. If your program uses it, copy it into `/app/submission/`.
 
-## 规则与口径
+## Rules and definitions
 
-### 因子处理与信号合成
+### Factor processing and signal construction
 
-系统按以下顺序生成个股预测分数：
+The engine computes each stock's score in the following order.
 
-1. 匿名因子缺失值用当日有限值中位数填补，整列缺失填 0。
-2. 如开启中性化，仅对匿名因子做带截距的等权截面 OLS 取残差，`both` 同时控制风格与行业；直接加权的风格/行业暴露列保留原值。
-3. 如开启标准化，对参与加权的各列减均值并除以截面总体标准差，常数列置 0。
-4. 与线性系数求点积得到个股分数。所有系数同乘正数不改变目标持仓，也不能降仓。
+1. Fill missing values in each anonymous factor column with the median of that day's finite values. If none are finite, fill the column with 0.
+2. If neutralization is enabled, replace only the anonymous factors with residuals from equally weighted cross-sectional ordinary least squares regressions with an intercept. The `both` setting controls for style and industry exposures jointly. This step leaves directly weighted style and industry exposures unchanged.
+3. If standardization is enabled, subtract the cross-sectional mean from each weighted column and divide by its cross-sectional population standard deviation. Set constant columns to 0.
+4. Take the dot product with the coefficient vector to obtain each stock's score. Multiplying all coefficients by the same positive number leaves target holdings unchanged and cannot reduce the amount invested.
 
-### 统一交易与执行
+### Portfolio construction and execution
 
-- 每日以复权开盘价估值并在开盘集中成交，满仓只做多、按连续金额成交，在约束下最大化“持仓金额权重 × 个股分数”之和，目标近似相同时优先减少成交额。
-- 分数的相对间距会影响持仓，仅排序相同不保证持仓相同；优化器不把分数当成预期收益率来判断是否覆盖交易成本。
-- 配置约束：个股权重上限 `1 / ceil(0.10 * N)`；按昨日流通市值 `prev_close * prev_float_a` 将候选股按数量平分大小市值两组，目标各占 50%；相对当日资格池等权基准，风格暴露绝对偏差 `< 0.30`，行业暴露绝对偏差 `< 0.03`。
-- 换手控制：调仓从单边 15% 档起，仅当该档无可行解时依次放宽至 25%、35%、…、95%、100%。出池股票禁买、可卖即出。
-- 成交限制：开盘涨停禁买、开盘跌停禁卖、日频无成交禁买卖；每日只卖已有库存，禁止当日买后再卖。成交约束优先于配置约束。
-- 交易费用按成交金额从现金流扣除：双向佣金 2.5 bps、双向滑点与冲击合计 2 bps、卖出印花税 5 bps。
+- Each day the engine values positions at adjusted opening prices and executes all trades at the open. Trade amounts are continuous. The portfolio is long-only and fully invested. Subject to the constraints, the engine maximizes the sum of each stock's portfolio weight times its score. For nearly equal objective values, it favors lower traded value.
+- The relative spacing of scores affects holdings. Identical rankings can produce different portfolios. The optimizer does not use scores as expected returns to decide whether a trade would cover its costs.
+- **Allocation limits.** Each stock's weight is capped at `1 / ceil(0.10 * N)`, where `N` is the number of eligible stocks that day. The smallest `floor(N/2)` stocks by the previous day's float-adjusted market capitalization (`prev_close * prev_float_a`) form the small-cap group. The remainder form the large-cap group. Each group has a target weight of 50%. Relative to the equally weighted eligible universe for the day, absolute exposure deviations must be `< 0.30` for each style and `< 0.03` for each industry.
+- **Turnover.** Rebalancing starts with a 15% one-way turnover limit. Only if the current limit is infeasible does the engine raise it to the next level in the sequence 25%, 35%, …, 95%, 100%. The engine cannot buy stocks outside the eligible universe and must sell them as soon as permitted.
+- **Trading restrictions.** No buying at the upper price limit at the open, no selling at the lower price limit at the open, and no trading in stocks with zero daily volume. Only existing inventory may be sold. Shares bought that day cannot be sold the same day. Trading restrictions take precedence over allocation limits.
+- **Transaction costs.** The engine deducts costs from cash flows based on traded value. Buys and sells each incur 2.5 bps in commission and a combined 2 bps for slippage and market impact. Sales also incur 5 bps in stamp duty.
 
-### 绩效口径
+### Performance measures
 
-- 组合扣费日收益为 `D+1` 开盘净值除以 `D` 调仓前开盘净值减一；基准为 `D` 开盘当日资格池等权持有至 `D+1` 开盘的毛收益。
-- 核心考核指标为未来行情中的**扣费年化超额信息比率**与**相对最大回撤**，年化按 242 个交易日计算；超额信息比率越高、相对最大回撤越小越好。
+- The daily portfolio return net of costs equals net asset value at the open on `D+1` divided by pre-rebalancing net asset value at the open on `D`, minus one. The benchmark is the gross return from holding the eligible universe at equal weights from the open on `D` to the open on `D+1`.
+- The main evaluation metrics on subsequent market data are the **annualized information ratio net of transaction costs** (against the equally weighted benchmark) and the **maximum drawdown of relative net asset value** (portfolio net asset value divided by the equally weighted benchmark). Annualization uses 242 trading days. A higher information ratio and a smaller maximum drawdown of relative net asset value are better.
 
-## 交付物
+## Deliverables
 
-- `/app/submission/run.py` 及同目录下依赖的模型与本地模块
+- `/app/submission/run.py` with all required models and local modules in the same directory
 
-## 运行环境
+## Runtime environment
 
-- 工作目录：`/app`
-- 硬件资源：8 CPU、32 GiB 内存、无 GPU
-- 运行限制：总时限 7,200 秒，首日初始化及单日响应上限 1,200 秒；单行 JSON ≤ 64 KiB，stderr 保留尾部 16 KiB；正式运行时 `/app/submission` 和 `/data/agent` 只读，临时文件写入 `$TMPDIR`
-- 已安装依赖：Python 3.12 及 NumPy、SciPy、pandas、PyArrow、scikit-learn 等，完整列表见 `/app/tools/dependencies.txt`
-- 网络：不可用
+- The working directory is `/app`.
+- The environment provides 8 CPUs, 32 GiB of memory, and no GPU.
+- The total time limit is 7,200 seconds. The limit for first-day initialization and for each daily response is 1,200 seconds. Each JSON line must be ≤ 64 KiB. The system retains the last 16 KiB of stderr. During evaluation, `/app/submission` and `/data/agent` are read-only. Write temporary files to `$TMPDIR`.
+- The environment includes Python 3.12, NumPy, SciPy, pandas, PyArrow, and scikit-learn. See `/app/tools/dependencies.txt` for the full list.
+- Network access is disabled.

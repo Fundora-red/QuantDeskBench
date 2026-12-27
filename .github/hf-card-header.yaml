@@ -3,7 +3,6 @@ pretty_name: QuantDeskBench
 license: mit
 language:
   - en
-  - zh
 viewer: false
 size_categories:
   - n<1K

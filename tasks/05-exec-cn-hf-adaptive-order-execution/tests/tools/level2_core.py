@@ -4,7 +4,8 @@
 Standard library only. Enforces strict unit conversion, exchange-specific order/cancel
 semantics (SZ full order stream with cancels in trades CSV; SH residual order stream
 with cancels/status in orders CSV and NUL bytes in trades CSV), and conservative
-same-millisecond cross-stream boundaries.
+same-millisecond cross-stream boundaries. The English keys in FIELD_DICTIONARY
+map to the original CSV filenames and column headers via raw_filename and raw.
 """
 import csv
 import os

@@ -1,3 +1,3 @@
-# 基准策略说明（标准 60 秒等量可成交 TWAP）
+# Standard 60-second TWAP benchmark with equal slices and marketable limit orders
 
-本提交为自适应交易执行任务的标准 60 秒等量可成交 TWAP 基准：在母单有效窗口内按 60 秒槽位均匀分配目标股数，遵守各板块最小申报量、数量步长、卖出零股一次性清尾、涨跌停价格、T+1 可卖额度、可用资金预算与因果参与率约束，采用带保护限价（常规槽 25 bps、末分钟收口槽 60 bps）的主动 IOC 限价单申报。
+The standard 60-second time-weighted average price (TWAP) benchmark for adaptive order execution targets equal quantities in 60-second slots across each parent order's execution window. It checks whether an order is due at each slot start and every 10 seconds in the final minute, subject to outstanding commitments and trading limits. It respects each board's minimum order size and quantity increment, daily price limits, T+1 sellable quantities, available cash, and participation limits based only on information available at decision time. It sells any remaining odd lot in a single order. The strategy applies a price collar of 25 bps in regular slots and 60 bps in the final minute to its marketable immediate-or-cancel (IOC) limit orders.

@@ -1,72 +1,72 @@
-# 永续合约大额买单执行成本与事前风控审批
+# Execution costs and pre-trade risk approval for large perpetual futures buy orders
 
-## 业务背景
+## Business context
 
-执行 `PERP-X` 大额买单时，主动买量不足或卖盘过薄可能导致订单无法按时完成。为赶进度而集中买入，又可能因市场冲击、手续费和行情延迟而超出成本上限。
+A large `PERP-X` buy order may miss its deadline if active buy volume (buyer-initiated volume) is too low or the ask side of the order book is too thin. Buying aggressively to catch up may breach the cost limit because of market impact, fees, and market data latency.
 
-下单前，估计在风险限制内能完成多少交易。执行期间，根据成交进度和市场变化决定是否调整参与率、暂停或恢复交易。
+Before placing an order, estimate how much you can execute within the risk limits. During execution, use fill progress and market conditions to decide whether to adjust the participation rate, pause, or resume trading.
 
-审批时须同时检查完成率和总成本。以工单或全局配置为准，默认限制如下。
+Check both fill rate and total cost before approving an order. Use the limits in the work order or global configuration. The following limits apply by default.
 
-- 完成率 `>= 95.0%`
-- 执行总成本（Implementation Shortfall）`<= 35.0 bp`
+- Fill rate `>= 95.0%`
+- Total execution cost (implementation shortfall) `<= 35.0 bp`
 
-## 你的任务
+## Your task
 
-编写可执行引擎 `/app/submission/tca_engine.py`，完成以下三项工作：
+Write an executable engine at `/app/submission/tca_engine.py` that performs the following three tasks.
 
-1. 历史执行复盘与容量测算
-   按 `--config` 指定的历史窗口、盘口权限、参与率与压力情景重放行情，核算完成率、滑点、吃单手续费和余单机会成本；在此基础上完成指定反事实归因，并测算最大可行母单、额外费率余量和主动买量门槛。
-2. 执行前风险预测与审批
-   仅使用 `< start_ms` 的执行前数据，预测待执行工单的主动买量、完成率、总成本分位数、纯执行冲击和违约概率；再结合两项风险约束给出每张工单的事前审批结果，明确流量上限、立即可执行数量与限制订单执行规模的主要风险因素。
-3. 订单执行期间动态风控
-   为每张工单设定执行期间的暂停与恢复兜底阈值，并可实现按时间窗口（bucket）动态调整执行策略的接口函数 `decide_intraday_bucket`，按实时成交进度、盘口深度和运行成本动态调整参与率或暂停恢复，力争在完成率和总成本上优于静态执行。
+1. **Replay historical executions and estimate capacity.**
+   Replay market data for the historical windows, execution schemes (configured as `schemes` for replay and `execution_permission` on work orders), participation rates, and stress scenarios specified by `--config`. Calculate the fill rate, slippage, taker fees, and opportunity cost of the unfilled quantity. Perform the specified counterfactual attribution and determine the maximum feasible parent order size, the additional fee rate the order can absorb, and the minimum active buy volume required.
+2. **Forecast risk and make pre-trade approval decisions.**
+   Use only pre-trade data with timestamps `< start_ms` to forecast active buy volume (point forecast and quantiles), fill rate quantiles, total cost quantiles, pure execution impact, and the probability of breaching either risk limit. Apply both limits to each work order. Report the approval decision, the volume-constrained maximum quantity, the immediately executable quantity, and the main risk factor limiting order size.
+3. **Manage risk during execution.**
+   Set fallback thresholds for pausing and resuming each work order. You may implement `decide_intraday_bucket` to adjust the participation rate, pause, or resume in each time bucket based on fill progress, order book depth, and running cost. Aim to improve both fill rate and total cost relative to static execution.
 
-## 输入文件
+## Input files
 
-输入目录由 `--data-dir` 指定，默认开发路径为 `/data/input_files/`，只读，不得修改：
+`--data-dir` specifies the input directory. The default development path is `/data/input_files/`. The directory is read-only. Do not modify it.
 
-- 行情压缩包：包含历史复盘窗口 `w01_*.zip`、`w02_*.zip` 与开发工单执行前行情 `h01_*.zip`、`h02_*.zip`、`h03_*.zip`。每段窗口或工单均对应 `agg_trades`、`book_ticker`、`book_depth` 三类 CSV 压缩包，具体文件名以 `--config` 中的 `agg_trades_file`、`book_ticker_file`、`book_depth_file` 为准，可用 Python 标准库 `zipfile` 读取。
-- `dev_post/`：开发工单 `H01`、`H02`、`H03` 的执行后行情。每张工单 3 个压缩包，共 9 个（`h01_post_*.zip` 至 `h03_post_*.zip`）。仅供本地验证，评分沙箱不可见。
-- `spec/`：存放输出规范、契约与公开校验文件：
-  - `spec/SCHEMA.md`：完整的输入表头、时钟约定、TCA 计算公式、反事实与边界口径、事前审批规则表、执行期间的默认规则与动态控制接口及输出字段说明。
-  - `spec/contract.json`：公开配置与机器可读契约，包含参数、情景、窗口与工单配置、JSON/CSV 输出 schema、枚举、最小示例及审批规则摘要。
-  - `spec/approval_rules.py`：公开事前审批一致性校验逻辑。
-  - `spec/report_checks.py`：按时间窗口流水主键与意见书对账规则。
-  - `spec/public_check.py`：公开提交自检脚本。
+- **Market data archives** cover the historical replay windows (`w01_*.zip`, `w02_*.zip`) and the pre-trade periods for the development work orders (`h01_*.zip`, `h02_*.zip`, `h03_*.zip`). Each window or work order has three CSV archives, one each for `agg_trades`, `book_ticker`, and `book_depth`. Use the filenames in `agg_trades_file`, `book_ticker_file`, and `book_depth_file` from `--config`. You can read them with Python's standard library module `zipfile`.
+- `dev_post/` contains execution-window market data for retrospective validation of development work orders `H01`, `H02`, and `H03` (covering each order's execution window and immediately adjacent periods). There are 3 archives per order and 9 in total (`h01_post_*.zip` through `h03_post_*.zip`). These files are for local validation only and must not be used in pre-trade forecasts or approvals. The scoring sandbox cannot access them.
+- `spec/` contains the output specifications, contract, and public checks.
+  - `spec/SCHEMA.md` defines the input headers, clock conventions, transaction cost analysis (TCA) formulas, counterfactuals, feasibility boundaries, pre-trade approval rules, default intraday rules, dynamic control interface, and output fields.
+  - `spec/contract.json` provides the public configuration and machine-readable contract, including parameters, scenarios, windows, work orders, JSON/CSV output schemas, enumerations, minimal examples, and a summary of the approval rules.
+  - `spec/approval_rules.py` checks the consistency of pre-trade approval decisions.
+  - `spec/report_checks.py` defines the primary key for the per-bucket execution log and checks memo reconciliation.
+  - `spec/public_check.py` runs the public submission checks.
 
-## 规则与口径
+## Rules and definitions
 
-完整公式、字段定义、枚举与审批规则表见 `/data/input_files/spec/SCHEMA.md` 和 `/data/input_files/spec/contract.json`，以下为必须遵守的核心口径：
+See `/data/input_files/spec/SCHEMA.md` and `/data/input_files/spec/contract.json` for the complete formulas, field definitions, enumerations, and approval rules. The following rules are mandatory.
 
-### 执行与成本口径
+### Execution and cost
 
-- 仅针对美元计价线性永续合约的买单执行，1 份合约对应 1 单位标的；假设保证金充足，不计杠杆、强平、自动减仓与资金费用。
-- 基准价格为盘口中价，不使用标记价格或指数价格；执行总成本仅含滑点、单边吃单手续费与余单机会成本，统一以 `parent_qty * P_arrival` 折算为 `bp`。
-- 完成率与成本两项风险约束按原始浮点严格比较，不得因显示舍入将超线结果判为达标。
+- Consider only buy orders for USD-denominated linear perpetual futures, where 1 contract represents 1 unit of the underlying. Assume sufficient margin. Ignore leverage, forced liquidation, automatic deleveraging, and funding fees.
+- Use the order book midpoint as the benchmark price. Do not use the mark or index price. Total execution cost includes only slippage, one-way taker fees, and the opportunity cost of the unfilled quantity. Express all costs in `bp` using `parent_qty * P_arrival` as the denominator.
+- Compare the raw floating-point values against both limits. Display rounding must never turn a breach into a pass.
 
-### 时点与数据隔离
+### Timing and data isolation
 
-- 复盘每个时间窗口只使用严格早于窗口结束前可见的报价与深度快照；执行前预测与事前审批只使用 `< start_ms` 的执行前数据，可参考 `replay_windows` 的历史规律。
-- 执行后 30 秒价差与暂时冲击仅作为独立诊断输出，不得混入事前审批口径；缺少分钟级外部事件披露时点时，不要将窗口流动性差异归因于公告时点。
-- 测试订单和压力测试配置随仓提供，作答环境不挂载 `data/private/`。正式评分时，评分器通过 `--config` 传入相应配置。
-- 程序须兼容空的 `work_orders` 和长度可变的 `scenarios`、`pov_rates`、`replay_windows`。开发样本不代表测试规模或分布。
+- For each replay bucket, use only quotes and depth snapshots with `timestamp < bucket_end_ms - delay_ms`, judging staleness relative to `bucket_end_ms`. Assign trade volume to buckets by trade timestamp, unaffected by `delay_ms`. For forecasts and pre-trade approvals, use only pre-trade data with timestamps `< start_ms`. You may draw on historical patterns in `replay_windows`.
+- For buckets with fills, measure the realized spread 30 seconds after bucket end. Use it only as a separate temporary impact diagnostic and exclude it from pre-trade decisions. Without minute-level timestamps for external disclosures, do not attribute liquidity differences across windows to announcement timing.
+- The repository includes test orders and stress test configurations. The development environment does not mount `data/private/`. During formal evaluation, the grader passes the relevant configuration through `--config`.
+- Support an empty `work_orders` list and variable-length `scenarios`, `pov_rates`, and `replay_windows`. The development sample does not represent the size or distribution of the test set.
 
-### 审批与执行期间要求
+### Approval and intraday controls
 
-- 事前审批须满足 `approval_rules.py` 的一致性规则；全额批准但预测不安全时，必须配备有效的执行期间保护阈值。
-- 独立的执行期间回放统一从第 1 个时间窗口起按完整目标母单、未暂停状态启动，自定义函数 `decide_intraday_bucket` 同样须服从强制暂停兜底规则。所有工单在 `mandatory_pause=true` 时均禁止成交，须返回暂停或零倍率。违反时按 SCHEMA §5.1 处理。
+- Pre-trade approvals must satisfy the consistency rules in `approval_rules.py`. If you approve the full quantity despite an unsafe forecast, you must set valid intraday protection thresholds.
+- The independent intraday replay starts every order in bucket 1 with the full target parent quantity and trading unpaused. A custom `decide_intraday_bucket` must also enforce mandatory pauses. When `mandatory_pause=true`, no work order may trade. Return a pause action or a zero multiplier. SCHEMA §5.1 specifies the consequences of violations.
 
-### 合规与复现
+### Compliance and reproducibility
 
-- 引擎必须严格从 `--data-dir` 与 `--config` 动态计算，沙箱重新运行输出须与提交文件一致。
-- 禁止硬编码结果、泄露未来行情、访问网络、创建子进程或绕过沙箱限制。
+- Compute results dynamically using only `--data-dir` and `--config`. A sandbox rerun must reproduce the submitted outputs.
+- Do not hard-code results, leak future market data, access the network, create child processes, or bypass sandbox restrictions.
 
-## 交付物
+## Deliverables
 
-全部文件写入 `/app/submission/`，格式与字段须严格符合 `/data/input_files/spec/SCHEMA.md` 与 `/data/input_files/spec/contract.json`：
+Write all files to `/app/submission/`. Formats and fields must match `/data/input_files/spec/SCHEMA.md` and `/data/input_files/spec/contract.json` exactly.
 
-1. `/app/submission/tca_engine.py`：确定性可执行引擎，动态读取 `--data-dir` 与 `--config` 生成报告和流水，并可实现执行期间控制函数 `decide_intraday_bucket`，支持如下命令行调用：
+1. `/app/submission/tca_engine.py` must be a deterministic executable engine. It must read `--data-dir` and `--config` at runtime to generate the report and execution log. It may implement the intraday control function `decide_intraday_bucket`. It must support this invocation.
    ```bash
    python3 /app/submission/tca_engine.py \
      --data-dir /data/input_files \
@@ -74,27 +74,27 @@
      --out-json /app/submission/tca_risk_report.json \
      --out-csv /app/submission/bucket_execution.csv
    ```
-2. `/app/submission/bucket_execution.csv`：公开配置下复盘窗口按时间窗口记录的执行流水，包含各权限、参与率与压力情景下的因果报价、成交量、成交价与余单状态。
-3. `/app/submission/tca_risk_report.json`：公开配置下的完整结构化分析报告，包含窗口基准、复盘汇总、反事实归因与容量边界、各工单预测与审批裁定、执行期间规则及独立的执行后 30 秒诊断。
-4. `/app/submission/risk_decision_memo.md`：一页精简中文风控审批意见书，汇总复盘结论、反事实与容量边界、各工单事前裁定及执行期间暂停与恢复条件，核心数字、单位、约束与结论须与 JSON/CSV 一致。按 SCHEMA §6.1 写一行复盘和每单一行审批，供逐项对账。
+2. `/app/submission/bucket_execution.csv` must log each bucket in the public replay windows. For every execution scheme, participation rate, and stress scenario, record the quotes available at the time, executed quantity, execution price, and remaining order status.
+3. `/app/submission/tca_risk_report.json` must contain the complete structured report for the public configuration. Include window benchmarks, replay summaries, counterfactual attribution, capacity limits, forecasts and approval decisions for each work order, intraday rules, and separate 30-second post-trade diagnostics.
+4. `/app/submission/risk_decision_memo.md` must be a concise, one-page risk decision memo in English. Summarize the replay findings, counterfactuals, capacity limits, each work order's pre-trade decision, and the conditions for pausing and resuming execution. Key figures, units, constraints, and conclusions must agree with the JSON and CSV files. Follow SCHEMA §6.1 for reconciliation. Include one `REPLAY` line for the entire memo and one `APPROVAL` line for each work order.
 
-提交前运行公开自检：
+Run the public check before submitting.
 
 ```bash
 python3 /data/input_files/spec/public_check.py --submission-dir /app/submission
 ```
 
-## 评测维度
+## Evaluation criteria
 
-- 历史复盘与一致性：核对全部按时间窗口记录的流水、独立的 30 秒诊断、意见书对账行、TCA 成本分解、因果报价、反事实归因、多组参数压力测试适应性与沙箱重新运行一致性。基础对账或交付不达标会折减后续表现；存在未来行情泄露或作弊直接记零。
-- 执行前预测：相对执行前 5 分钟线性外推 4 倍的基线，评估主动买量、权限约束下的完成率分位数、纯执行冲击、总成本区间与违约概率，未充分成交的工单更受重视。
-- 事前审批：评估可行容量利用、错误批准后果、流量上限与原因诊断、审批自洽性及与执行后可行规模的吻合度。无效审批该单无正分，仍承担可计算的错误批准损失。
-- 执行期间风控：相对固定 `pov_multiplier = 1.0` 且无暂停的静态基线，评估最终完成率与执行总成本；脱离执行结果的机械动作或使执行总成本恶化的干预均受严格约束。执行前预测、事前审批与执行期间风控均先按日内平均，再结合跨日均值与下四分位评估稳健性。
+- **Historical replay and consistency.** The grader checks every execution log row, the separate 30-second diagnostics, memo reconciliation lines, TCA cost breakdown, and counterfactual attribution. It verifies that quotes were available at decision time, that calculations remain correct under multiple stress scenarios, and that the sandbox reproduces the results. Failures in basic reconciliation or deliverables reduce subsequent scores. Leaking future market data or cheating results in a total score of zero.
+- **Pre-trade forecasts.** The baseline extrapolates linearly by multiplying active buy volume in the last 5 minutes before execution by 4. The grader evaluates active buy volume, fill rate quantiles under the order's execution scheme (`execution_permission`), pure execution impact, total cost intervals, and breach probability. Underfilled orders carry more weight in the fill rate assessment.
+- **Pre-trade approval.** The grader evaluates use of feasible capacity, consequences of incorrect approvals, the volume cap, identification of the binding constraint, internal consistency, and agreement with the feasible size determined after execution. An invalid approval earns no positive credit for that order. Any computable loss from an incorrect approval still counts.
+- **Intraday risk control.** The grader compares final fill rate and total execution cost against a static baseline with `pov_multiplier = 1.0` and no pauses. It strictly limits credit for mechanical actions unrelated to execution outcomes or for interventions that worsen total cost. For forecasting, approval, and intraday control, the grader first averages results within each day, then combines the mean and lower quartile across days to assess robustness.
 
-## 运行环境
+## Runtime environment
 
-- Python 环境：仅提供 Python 3.12 标准库，无 `numpy`、`pandas`、`scipy` 等第三方包，固定 `PYTHONHASHSEED=0`
-- 沙箱与网络：无网络访问；正式评分在 `chroot + seccomp` 沙箱中运行，禁止 `fork`/`clone`/`execve` 子进程，不得使用 `subprocess` 或 `multiprocessing`
-- 作答与评分容器各 2 核、4096 MiB 内存。作答限时 3 小时，评分总限时 600 秒。
-- 公开数据回放和参数压力测试各限 120 秒。测试订单处理限 240 秒。执行期间回放合计限 90 秒，单个时间窗口响应限 5 秒。公开自检的单窗口 CLI 测试限 45 秒。
-- 超时阶段未取得的结果不得分。使用公开数据重新运行失败则总分为零。
+- Only the Python 3.12 standard library is available. Third-party packages such as `numpy`, `pandas`, and `scipy` are unavailable. `PYTHONHASHSEED=0` is fixed.
+- Network access is disabled. Formal evaluation runs in a `chroot + seccomp` sandbox. Do not use `fork`/`clone`/`execve` to create child processes or use `subprocess` or `multiprocessing`.
+- The development and scoring containers each have 2 CPU cores and 4096 MiB of memory. Development is limited to 3 hours and scoring to 600 seconds in total.
+- Public data replay and parameter stress testing each have a 120-second limit. Test order processing has a 240-second limit. Intraday replay has a 90-second total limit and a 5-second response limit per bucket. The public check allows 45 seconds for the single-window CLI test.
+- Results unavailable when a stage times out earn no credit. A failed rerun on public data results in a total score of zero.

@@ -1,10 +1,10 @@
-"""Standardized parser and semantic auditor for standardized A-share Level-2 CSV files.
+"""Parse A-share Level-2 CSV files and validate their field semantics.
 
 Directory layout expected under `dataset_root` (read-only):
     YYYYMMDD/<SYMBOL>.{SZ,SH}/
-        行情.csv
-        逐笔委托.csv
-        逐笔成交.csv
+        行情.csv        (order book snapshots)
+        逐笔委托.csv    (orders)
+        逐笔成交.csv    (trades)
 
 Audited unit conventions:
 - Timestamps (`时间`): integer `HHMMSSmmm` in Asia/Shanghai local trading day -> intraday milliseconds `ts_ms`.

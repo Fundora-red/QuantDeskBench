@@ -1,4 +1,4 @@
-"""写评分结果。题目负责计算公式，评价无效与提交失败使用不同状态。"""
+"""Record task scores and distinguish submission failures from invalid evaluations. Each task computes its own score."""
 
 import json
 import math
@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 
 class EvaluationInvalid(RuntimeError):
-    """评分器、真值或截断数据出错，需要重评。"""
+    """A grader, ground truth, or data truncation error requires reevaluation."""
 
 
 def write_reward(
@@ -24,36 +24,38 @@ def write_reward(
     empty_on_failure: bool = False,
     log_dir: str | Path = "/logs/verifier",
 ) -> None:
-    """写题分、原始指标和分项，调用方应为每次评测使用专用日志目录。
+    """Write the score, raw metrics, and components. Callers must pass a separate log_dir for each run; this function does not allocate one automatically.
 
-    提交失败传 status="failed" 和 reason，题分默认为 0。使用
-    bounds=(None, None) 可保留有符号原值。旧版记录可设置 empty_on_failure=True，
-    留空失败分并写空 JSON 对象供 Harbor 读取。状态记录在 metrics.json。
-    评测侧故障传 status="invalid" 和 reason，记录后会抛出 EvaluationInvalid。
-    无效的结果数值或诊断内容也会走相同的评测无效路径。
+    For a submission failure, pass status="failed" and a reason. The score
+    defaults to 0. Use bounds=(None, None) for signed scores. For legacy runs,
+    empty_on_failure=True leaves the score blank and writes an empty JSON
+    object for Harbor. The status is recorded in metrics.json.
+    For evaluation errors, pass status="invalid" and a reason. The function
+    logs the error and raises EvaluationInvalid. Invalid scores or diagnostics
+    trigger the same behavior.
     """
     try:
         if status not in {"ok", "failed", "invalid"}:
-            raise ValueError(f"未知评分状态：{status!r}")
+            raise ValueError(f"Unknown score status: {status!r}")
         if status == "ok":
             if reason is not None:
-                raise ValueError("有效评分不能带失败原因")
+                raise ValueError("A valid score cannot include a failure reason")
             if isinstance(score, bool) or not isinstance(score, Real) or not math.isfinite(score):
-                raise ValueError(f"题分必须为有限实数：{score!r}")
+                raise ValueError(f"The score must be a finite real number: {score!r}")
 
             lower, upper = bounds
             if lower is not None and not math.isfinite(lower):
-                raise ValueError("题分下界必须有限")
+                raise ValueError("The lower score bound must be finite")
             if upper is not None and not math.isfinite(upper):
-                raise ValueError("题分上界必须有限")
+                raise ValueError("The upper score bound must be finite")
             if (lower is not None and score < lower) or (upper is not None and score > upper):
-                raise ValueError(f"题分 {score!r} 超出范围 {bounds!r}")
+                raise ValueError(f"Score {score!r} is outside the bounds {bounds!r}")
             output_score = float(score)
         else:
             if score is not None:
-                raise ValueError("失败或无效结果不能手工设置题分")
+                raise ValueError("Failed or invalid results cannot specify a score")
             if not isinstance(reason, str) or not reason.strip():
-                raise ValueError("失败或无效结果必须注明原因")
+                raise ValueError("Failed or invalid results require a reason")
             output_score = 0.0 if status == "failed" and not empty_on_failure else None
 
         result = {
@@ -87,7 +89,7 @@ def write_reward(
         _write_text(log_dir / "reward.txt", f"{output_score}\n")
     _write_text(log_dir / "metrics.json", result_text)
     if has_empty_submission_score:
-        # 兼容旧记录的空分格式。
+        # Preserve the legacy empty score format.
         _write_text(harbor_reward, "{}\n")
     if status == "invalid":
         raise EvaluationInvalid(reason)

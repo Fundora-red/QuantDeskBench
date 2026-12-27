@@ -1,7 +1,7 @@
-# A 股订单流与未来 6 秒微观价格收益率预测 · 设计说明
+# Design notes on 6-second microprice return prediction from A-share order flow
 
-本题直接评价因果价格预测，不构造目标持仓。量加权一档微观价格结合买卖报价与对侧队列量，预测目标为未来 6000 毫秒的收益率（单位：基点）。无效或跨越连续竞价边界的标签不计入误差统计。
+The task scores price forecasts directly. Models must use only information available at prediction time and need not construct target positions. The top-of-book microprice weights the best bid by the ask size and the best ask by the bid size. The target is the microprice return over the next 6000 milliseconds, in basis points. At `t` and `t + 6000 ms`, only the latest snapshot received by that time is checked, with no substitution of earlier snapshots or backfilling from later messages. The label is `null` if there is no valid snapshot at `t + 6000 ms` or if `t + 6000 ms >= session_end_ms` (the end of the continuous trading session). Error metrics exclude all `null` labels.
 
-固定的基准模型仅使用公开开发数据选定。评测器在每个股票交易日重新初始化模型，删除提交权重后重新运行训练程序并校验预测一致性；训练集中出现过的股票与未出现的股票在测试期内各占一半权重，避免单一股票或交易日主导结果。
+The fixed baseline was selected using only public development data. The grader reinitializes the model for each security-day. It also reruns training without the submitted weights and checks that the rebuilt model reproduces the submitted model's validation predictions. To limit the influence of any single stock or trading day, the grader averages gains across security-days separately for stocks seen and unseen during training. Each group contributes half of the overall mean gain on the test set.
 
-`test_engineering.py` 使用合成测试数据检验标签、因果边界、评分曲线、提交限制和基准模型实现。合成测试不替代真实金融行情，也不产生正式榜单成绩。
+`test_engineering.py` uses synthetic data to check labels, causality, the scoring curve, submission restrictions, and the baseline implementation. These tests cannot replace evaluation on real market data or produce official leaderboard scores.

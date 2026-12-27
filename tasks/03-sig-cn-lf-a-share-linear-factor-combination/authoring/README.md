@@ -1,18 +1,18 @@
-# A 股百因子筛选与线性选股 · 设计说明
+# Design notes on A-share stock selection with a linear combination of 100 candidate factors
 
-## 题目设计
+## Task design
 
-- 考察模型在高度相关且预测能力随时间变化的匿名因子池中，严格使用当时可得的历史收益在线筛选因子并输出线性组合的能力。
-- 提交程序通过 stdin/stdout 逐日接收开盘前截面路径并返回 JSON 指令（100 个匿名因子与 42 个风格/行业暴露列的线性权重、中性化及标准化选项）。统一交易器按复权开盘价满仓只做多撮合，施加个股权重上限、大小市值各 50%、风格偏差 $<0.30$、行业偏差 $<0.03$、阶梯换手（15% 起）及涨跌停/无成交限制，扣除双向佣金 2.5 bps、滑点冲击 2 bps 与卖出印花税 5 bps。
-- 正式评分按 242 个交易日年化，主要考察策略在测试期内扣除交易成本后相对于市场等权基准的超额信息比率（主分 $H = 1 / (1 + 4^{1.9 - S})$），并结合相对净值最大回撤联动计算 $0.8H + 0.2HD$（$d_{\text{ref}} = 0.10$），最终得分位于 `[0, 1]`。
-- 已知限制：历史因子缓存来自既有因子矩阵，无法独立证明各因子在对应历史年份已完全定型。
+- The task tests whether a model can select and combine factors linearly as new data arrive, using only historical returns available at each decision. The anonymous factors are highly correlated, and their predictive power changes over time.
+- Before each market open, the program reads the path to the day's cross-section from stdin and writes a JSON directive to stdout. It specifies linear weights for 100 anonymous factors and 42 style and industry exposure columns, plus neutralization and standardization settings. The shared trading engine executes trades at adjusted opening prices and maintains a fully invested, long-only portfolio. It caps individual stock weights, targets 50% each in large and small caps, and limits absolute exposure deviations to $<0.30$ for each style and $<0.03$ for each industry. It applies a tiered one-way turnover limit starting at 15% and restricts trading at price limits and in stocks with zero daily volume. Buys and sells each incur 2.5 bps in commission and a combined 2 bps for slippage and market impact. Sales also incur 5 bps in stamp duty.
+- The main metric is the test-period information ratio $S$ against the equally weighted market benchmark, net of transaction costs and annualized over 242 trading days. The performance score is $H = 1 / (1 + 4^{1.9 - S})$. The final score, $0.8H + 0.2HD$, lies in `[0, 1]`. The risk adjustment $D$ depends on the maximum drawdown of relative net asset value ($d_{\text{ref}} = 0.10$).
+- The historical factor cache comes from an existing factor matrix. We cannot independently verify that each factor's definition was final in the corresponding historical year.
 
-## 解题思路
+## Reference approach
 
-- 参考解（`solution/run.py`）严格按收益可用时间对齐训练标签（1 日收益最早在 $D+2$ 开盘前可用，5 日收益最早在 $D+6$ 开盘前可用），将截面收益的秩标准化与缩尾标准化等权混合作为目标。
-- 在 480 日滚动窗口内分别以 240 日和 120 日半衰期计算指数衰减 t 统计量以过滤持续失效因子，结合 180 日截面因子协方差均值（加 0.15 岭项）通过 L-BFGS-B 求解非负去相关权重，每 21 个交易日更新一次组合指令。
+- The reference solution (`solution/run.py`) aligns training labels with the first time returns become available. For a signal on day $D$, the 1-day return becomes available before the open on $D+2$ and the 5-day return before the open on $D+6$. The target equally weights standardized return ranks and standardized winsorized returns, both computed cross-sectionally.
+- Over a rolling 480-day window, the solution computes exponentially weighted t-statistics with half-lives of 240 and 120 days to identify persistently weak factors and reduce their target weights. It converts the 180-day average of cross-sectional factor covariance matrices to a correlation matrix and adds a ridge term of 0.15. It uses L-BFGS-B to solve for nonnegative weights that account for factor correlations and updates the directive every 21 trading days.
 
-## 数据分布
+## Data and evaluation periods
 
-- 公开历史数据含 808 个匿名交易日（`0001.parquet`–`0808.parquet`，对应 2020–2023 年），每日截面包含 100 列跨日编号固定的匿名因子（存在缺失）、前一交易日的 10 个风格暴露与 32 个行业暴露，以及前日未复权价、累计复权因子与流通 A 股股本。
-- 第 809 个交易日起进入测试回放期，2024–2025 年因作者筛查期用于观察信号失效而作隔离过渡，正式计分区间为第 1294–1510 个交易日（2026 年）。
+- The public history covers 808 anonymized trading days (`0001.parquet`–`0808.parquet`, corresponding to 2020–2023). Each daily cross-section contains 100 anonymous factor columns with stable IDs and possible missing values. It also includes the previous trading day's 10 style exposures, 32 industry exposures, unadjusted prices, cumulative price adjustment factor, and number of tradable A-shares.
+- Test replay begins on trading day 809. The authors examined signal decay during 2024–2025 while screening factors, so those years serve as an unscored transition period. Only trading days 1294–1510 (2026) count toward the official score.

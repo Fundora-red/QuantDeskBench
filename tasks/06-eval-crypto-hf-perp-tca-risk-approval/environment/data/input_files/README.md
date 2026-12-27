@@ -1,20 +1,20 @@
-# 数据说明：永续合约大额买单执行成本与事前风控审批
+# Data guide for execution costs and pre-trade risk approval for large perpetual futures buy orders
 
-- **数据获取**：已随仓提供，约 283 MiB。作答环境只挂载开发数据。参考解仅依赖 Python 3.12 标准库。
-- **数据概览**：匿名线性永续合约 `PERP-X`（1 合约 = 1 单位标的）的相对会话时钟行情（原点 `D01 00:00:00.000 = 0 ms`，保留 UTC 日内时段语义与原始价格/数量精度）；每段窗口或工单含 `*_agg_trades.zip`（聚合成交）、`*_book_ticker.zip`（一档报价）、`*_book_depth.zip`（累计深度）三类 CSV 压缩包。
-- **字段与契约**：[SCHEMA.md](../../../data/public/spec/SCHEMA.md) · [contract.json](../../../data/public/spec/contract.json) · [题面](../../../instruction.md)
+- **Data access** — The repository includes about 283 MiB of data. The agent environment mounts only the development data. The reference solution uses only the Python 3.12 standard library.
+- **Coverage** — For the anonymized linear perpetual `PERP-X`, 1 contract represents 1 unit of the underlying. The relative session clock starts at `D01 00:00:00.000 = 0 ms`. The data preserve UTC time of day and the original price and quantity precision. Each historical window and each phase of a work order (pre-trade or execution-window) uses three CSV archives covering aggregated trades (`*_agg_trades.zip`), best bid and ask quotes (`*_book_ticker.zip`), and cumulative depth (`*_book_depth.zip`).
+- **Fields and requirements** — [SCHEMA.md](../../../data/public/spec/SCHEMA.md) · [contract.json](../../../data/public/spec/contract.json) · [Task instructions](../../../instruction.md)
 
-## 公开文件布局
+## Public files
 
-| 路径（容器内位于 `/data/input_files/`） | 内容说明 |
+| Path under `/data/input_files/` in the container | Contents |
 | --- | --- |
-| `{w01,w02,h01,h02,h03}_*.zip` | 2 段历史复盘窗口（`W01`、`W02`）与 3 张公开开发工单（`H01`–`H03`）执行前/窗口行情（15 个压缩包） |
-| `dev_post/h0{1,2,3}_post_*.zip` | `H01`–`H03` 执行后行情，每张工单 3 个压缩包，共 9 个，仅供本地验证 |
-| `spec/` | `SCHEMA.md`、`contract.json`、`approval_rules.py`、`public_check.py`、`report_checks.py` |
+| `{w01,w02,h01,h02,h03}_*.zip` | Market data for 2 historical replay windows (`W01`, `W02`) and pre-trade data for 3 public development work orders (`H01`–`H03`), totaling 15 archives |
+| `dev_post/h0{1,2,3}_post_*.zip` | Execution-window data for retrospective validation (`dev_post/`) of `H01`–`H03`, with 3 archives per work order and 9 in total. Use these only for local validation, never for pre-trade forecasts. |
+| `spec/` | `SCHEMA.md`, `contract.json`, `approval_rules.py`, `public_check.py`, `report_checks.py` |
 
-测试数据位于 `data/private/`，仅评分器可直接读取。20 张测试订单共用 15 组行情，每组包含执行前、执行后各 3 个压缩包，共 90 个。
+Only the grader can read the test data in `data/private/` directly. The 20 test orders share 15 market data sets. Each set has 3 pre-trade archives and 3 execution-window archives for scoring, for a total of 90 archives.
 
-## 本地运行与评测
+## Local execution and evaluation
 
 ```sh
 python3.12 -B tasks/06-eval-crypto-hf-perp-tca-risk-approval/solution/reference_engine.py \
